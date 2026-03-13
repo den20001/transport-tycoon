@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36717.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TTC_MAIN", "TTC_MAIN\TTC_MAIN.csproj", "{91B1D450-221F-707E-4B04-B8975812E3C3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TTC_MAIN.Desktop", "TTC_MAIN.Desktop\TTC_MAIN.Desktop.csproj", "{B029A631-E402-5C6A-48C3-AAB13B62DDCF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{91B1D450-221F-707E-4B04-B8975812E3C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91B1D450-221F-707E-4B04-B8975812E3C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91B1D450-221F-707E-4B04-B8975812E3C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91B1D450-221F-707E-4B04-B8975812E3C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B029A631-E402-5C6A-48C3-AAB13B62DDCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B029A631-E402-5C6A-48C3-AAB13B62DDCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B029A631-E402-5C6A-48C3-AAB13B62DDCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B029A631-E402-5C6A-48C3-AAB13B62DDCF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {34C24101-CF33-4E98-A4DC-351DA1D3D808}
+	EndGlobalSection
+EndGlobal
