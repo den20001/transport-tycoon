@@ -8,5 +8,6 @@ namespace TTC
 {
     public abstract class MapObject
     {
+        public abstract bool IsPassable();
     }
 }
