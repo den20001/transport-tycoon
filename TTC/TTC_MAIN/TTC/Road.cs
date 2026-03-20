@@ -13,9 +13,6 @@ namespace TTC
 
         private TrafficLight? trafficLight;
 
-        public override bool IsPassable() //Ez itt mit csinál?
-        {
-            return true;
-        }
+        public bool isPassable { get; set; }
     }
 }

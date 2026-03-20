@@ -11,12 +11,7 @@ namespace TTC
         public int TreeCount;
 
         private double growthTimer = 0.0;
-        private const double growthInterval = 5.0; //seconds
-
-        public override bool IsPassable()
-        {
-            return false;
-        }
+        private const double growthInterval = 15.0; //seconds
 
         public void Grow(double deltaTime) //gets deltaTime from GameEngine
         {

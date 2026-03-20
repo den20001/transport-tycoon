@@ -11,11 +11,11 @@ namespace TTC
         private int Population;
         private int PassengerCount;
 
-        public override bool IsPassable()
+        private bool isPassable;
+
+        public bool IsPassable()
         {
-            //Most a City az az épület, vagy Épület és városi utca?
-            //Mit csinál a IsPassable?
-            return false;
+            return isPassable;
         }
 
         public void Update(double deltaTime)
