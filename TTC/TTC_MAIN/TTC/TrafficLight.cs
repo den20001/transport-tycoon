@@ -10,7 +10,7 @@ namespace TTC
     {
         public LightColor CurrentColor;
 
-        private Dictionary<Direction, float> timers; //Ez miért van nekünk?
+        private Dictionary<Directions, float> timers; //Ez miért van nekünk?
 
         public void Update(double deltaTime) //Itt mit update-elünk?
         {
