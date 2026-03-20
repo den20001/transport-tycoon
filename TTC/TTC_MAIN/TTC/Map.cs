@@ -10,9 +10,9 @@ namespace TTC
 {
     public class Map
     {
-        private Field[,] fields;
-        private List<City> cities;
-        private List<Industry> industries;
+        public Field[,] Fields { get; private set; }
+        public List<City> Cities { get; private set; }
+        public List<Industry> Industries { get; private set; }
 
         public void GenerateMap()
         {
@@ -21,35 +21,37 @@ namespace TTC
 
         public Field? GetField(int x, int y)
         {
-            if (x < 0 || x >= fields.GetLength(0) ||
-                y < 0 || y >= fields.GetLength(1))
+            if (x < 0 || x >= Fields.GetLength(0) ||
+                y < 0 || y >= Fields.GetLength(1))
             {
                 return null;
             }
 
-            return fields[x, y];
+            return Fields[x, y];
         }
 
         public List<Field> GetNeighbours(Field f)
         {
-            List<Field> neighbours = new List<Fields>();
+            List<Field> neighbours = new List<Field>();
 
-            int x = f.x;
-            int y = f.y;
+            int x = f.GetX();
+            int y = f.GetX();
 
-            //Up
-            if (x < 0)
-                neighbours.Add(fields[x - 1, y]);
-            //Down
-            if (x > fields.GetLength(0) - 1)
-                neighbours.Add(fields[x + 1, y]);
+            // Up
+            if (x > 0)
+                neighbours.Add(Fields[x - 1, y]);
 
-            //Left
-            if (y < 0)
-                neighbours.Add(fields[x, y - 1]);
-            //Right
-            if (y > fields.GetLength(1) - 1)
-                neighbours.Add(fields[x, y + 1]);
+            // Down
+            if (x < Fields.GetLength(0) - 1)
+                neighbours.Add(Fields[x + 1, y]);
+
+            // Left
+            if (y > 0)
+                neighbours.Add(Fields[x, y - 1]);
+
+            // Right
+            if (y < Fields.GetLength(1) - 1)
+                neighbours.Add(Fields[x, y + 1]);
 
             return neighbours;
         }

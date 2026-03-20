@@ -14,6 +14,9 @@ namespace TTC
 
         public int height;
 
+        public int GetX() { return x; }
+        public int GetY() { return y; }
+
         public MapObject? Content;
 
         public Vector2 GetVisualPos()
