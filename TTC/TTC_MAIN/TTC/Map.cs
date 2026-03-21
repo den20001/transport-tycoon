@@ -14,9 +14,11 @@ namespace TTC
         public List<City> Cities { get; private set; }
         public List<Industry> Industries { get; private set; }
 
-        public void GenerateMap()
+        public Map(Field[,] fields, List<City> cities, List<Industry> industries)
         {
-            //Itt mi lenne a cél?
+            Fields = fields;
+            Cities = cities;
+            Industries = industries;
         }
 
         public Field? GetField(int x, int y)

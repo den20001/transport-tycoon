@@ -27,18 +27,23 @@ namespace TTC
         private Stopwatch _stopwatch;
         private double _lastTickTime;
 
-        public GameEngine()
+        public GameEngine(string filename)
         {
             Economy = new EconomyManager(100000);
             Economy.OnBankrupt += HandleBankruptcy;
 
-            GameMap = new Map();
+            GameMap = MapGenerator(filename)!;
             Vehicles = new List<Vehicle>();
 
             // ~60 FPS -> 16ms
             _stopwatch = new Stopwatch();
             _timer = new Timer(16);
             _timer.Elapsed += Timer_Tick;
+        }
+
+        private Map MapGenerator(string filename)
+        {
+            //implementálni kell, ha nem jó a fájl, akkor error
         }
 
         public void Start()
