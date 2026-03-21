@@ -32,5 +32,7 @@ namespace TTC
                 growthTimer = 0.0;
             }
         }
+
+        public override bool IsPassable() => false;
     }
 }

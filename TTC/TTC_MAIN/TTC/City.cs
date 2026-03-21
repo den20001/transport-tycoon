@@ -11,12 +11,7 @@ namespace TTC
         private int Population;
         private int PassengerCount;
 
-        private bool isPassable;
-
-        public bool IsPassable()
-        {
-            return isPassable;
-        }
+        public override bool IsPassable() => false;
 
         public void Update(double deltaTime)
         {

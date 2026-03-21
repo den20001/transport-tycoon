@@ -8,30 +8,52 @@ namespace TTC
 {
     public class TrafficLight
     {
-        public LightColor CurrentColor;
+        private List<Directions> AllowedDirections;
+        private Dictionary<Directions, double> Intervals;
 
-        private Dictionary<Directions, float> timers; //Ez miért van nekünk?
+        private int CurrentIndex = 0;
+        private double Timer = 0;
 
-        public void Update(double deltaTime) //Itt mit update-elünk?
+        public Directions CurrentGreen => AllowedDirections[CurrentIndex];        
+
+        public TrafficLight(List<Directions> directions)
         {
+            AllowedDirections = directions;
 
+            Intervals = new Dictionary<Directions, double>();
+            foreach(var dir in AllowedDirections)
+            {
+                Intervals[dir] = 3.0; // Alapból 3 tick
+            }
         }
 
         public void SwitchState()
         {
-            if (CurrentColor == LightColor.RED)
+            CurrentIndex = (CurrentIndex + 1) % AllowedDirections.Count;
+            Timer = 0;
+        }
+
+        public bool CanPass(Directions dir)
+        {
+            return dir == CurrentGreen;
+        }
+
+        public void Update(double deltaTime)
+        {
+            Timer += deltaTime;
+
+            if (Timer >= Intervals[CurrentGreen])
             {
-                CurrentColor = LightColor.GREEN;
-            }
-            else
-            {
-                CurrentColor = LightColor.RED;
+                SwitchState();
             }
         }
-    }
 
-    public enum LightColor
-    {
-        RED, GREEN
+        public void ChangeInterval(Directions dir, double interval)
+        {
+            if (Intervals.ContainsKey(dir))
+            {
+                Intervals[dir] = interval;
+            }
+        }
     }
 }

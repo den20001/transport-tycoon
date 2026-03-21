@@ -9,19 +9,24 @@ namespace TTC
 {
     public class Field
     {
-        private int x;
-        private int y;
+        private int X;
+        private int Y;
 
         public int height;
 
-        public int GetX() { return x; }
-        public int GetY() { return y; }
+        //Ezek null adatok lehetnek, ha az adott field nem Slope
+        public Directions? Direction;
+        public int? Difference;
 
         public MapObject? Content;
 
+
+        public int GetX() { return X; }
+        public int GetY() { return Y; }
+
         public Vector2 GetVisualPos()
         {
-            return new Vector2(x, y);
+            return new Vector2(X, Y);
         }
     }
 }

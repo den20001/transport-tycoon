@@ -8,9 +8,6 @@ namespace TTC
 {
     public abstract class Industry : MapObject
     {
-        public override bool IsPassable()
-        {
-            return false;
-        }
+        public override bool IsPassable() => false;
     }
 }
