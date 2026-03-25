@@ -14,11 +14,24 @@ namespace TTC
         public List<City> Cities { get; private set; }
         public List<Industry> Industries { get; private set; }
 
+        public Map()
+        {
+            Fields = new Field[0, 0];
+            Cities = new List<City>();
+            Industries = new List<Industry>();
+        }
         public Map(Field[,] fields, List<City> cities, List<Industry> industries)
         {
             Fields = fields;
             Cities = cities;
             Industries = industries;
+        }
+
+        public void GenerateMap(int width, int height)
+        {
+            Fields = new Field[width, height];
+            Cities = new List<City>();
+            Industries = new List<Industry>();
         }
 
         public Field? GetField(int x, int y)
@@ -37,7 +50,7 @@ namespace TTC
             List<Field> neighbours = new List<Field>();
 
             int x = f.GetX();
-            int y = f.GetX();
+            int y = f.GetY();
 
             // Up
             if (x > 0)

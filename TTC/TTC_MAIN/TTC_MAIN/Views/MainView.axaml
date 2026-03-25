@@ -1,16 +1,101 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:TTC_MAIN.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="TTC_MAIN.Views.MainView"
-             x:DataType="vm:MainViewModel">
-  <Design.DataContext>
-    <!-- This only sets the DataContext for the previewer in an IDE,
-         to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+             x:DataType="vm:MainViewModel"
+             x:Name="RootControl"> <Design.DataContext>
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <UserControl.Styles>
+        <Style Selector="Button.TimeControl">
+            <Setter Property="FontSize" Value="40"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Background" Value="#CC000000"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="2"/>
+        </Style>
+        <Style Selector="Button.TimeControl:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#EE222222"/>
+            <Setter Property="Foreground" Value="Gold"/>
+        </Style>
+    </UserControl.Styles>
+
+  <Grid>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        
+        <Grid>
+          
+          <ItemsControl ItemsSource="{Binding MapFields}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" Background="DarkGreen"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+              <Style Selector="ContentPresenter">
+                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
+                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
+              </Style>
+            </ItemsControl.Styles>
+            
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Command="{Binding #RootControl.DataContext.BuildRoadCommand}"
+                        CommandParameter="{Binding}"
+                        Padding="0" Margin="0" BorderThickness="0" Background="Transparent"
+                        Width="40" Height="40">
+                    <Image Source="{Binding CellImage}" Width="40" Height="40" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+            
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Vehicles}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+              <Style Selector="ContentPresenter">
+                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
+                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
+              </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Rectangle Width="40" Height="40" Fill="Blue" RadiusX="3" RadiusY="3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          
+        </Grid>
+        
+      </StackPanel>
+      
+    </ScrollViewer>
+
+    <Border Background="#CC000000" VerticalAlignment="Top" Padding="15,10" CornerRadius="0,0,10,10" HorizontalAlignment="Center">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="{Binding CurrentBalance, StringFormat='Egyenleg: {0} Ft'}" 
+                   Foreground="Gold" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,20,0"/>
+        <TextBlock Text="Idő:" Foreground="White" VerticalAlignment="Center"/>
+<!-- TODO: itt vmi normálisabban kinéző gombokat tenni, stylesban szórakozni vele esetleg -->     
+        <Button Content="⏸" Command="{Binding SetSpeedCommand}" CommandParameter="0" ToolTip.Tip="Szünet"/>
+        <Button Content="▶" Command="{Binding SetSpeedCommand}" CommandParameter="1" ToolTip.Tip="Normál (1x)"/>
+        <Button Content="⏩" Command="{Binding SetSpeedCommand}" CommandParameter="2" ToolTip.Tip="Gyors (2x)"/>
+        <Button Content="⏭︎" Command="{Binding SetSpeedCommand}" CommandParameter="4" ToolTip.Tip="Szupergyors (4x)"/>
+      </StackPanel>
+    </Border>
+
+  </Grid>
 </UserControl>

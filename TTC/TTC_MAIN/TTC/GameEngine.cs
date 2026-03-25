@@ -43,7 +43,144 @@ namespace TTC
 
         private Map MapGenerator(string filename)
         {
-            //implementálni kell, ha nem jó a fájl, akkor error
+            string[] lines;
+            try
+            {
+                lines = System.IO.File.ReadAllLines(filename);
+            }
+            catch (Exception ex)
+            {
+                // TODO: Ezt a UI rétegben majd elkapni és kiírni a játékosnak.
+                System.Diagnostics.Debug.WriteLine($"Hiba a térkép betöltésekor: {ex.Message}");
+                throw new Exception($"Nem sikerült betölteni a pályát: {filename}");
+            }
+
+            if (lines.Length == 0)
+                throw new Exception("A kiválasztott fájl üres!");
+
+            int height = lines.Length;
+            int width = lines[0].Length;
+
+            Map newMap = new Map();
+            newMap.GenerateMap(width, height);
+
+            for (int y = 0; y < height; y++)
+            {
+                string currentRow = lines[y];
+
+                if (currentRow.Length != width)
+                    throw new Exception($"Hiba a térképfájlban: A(z) {y}. sor hossza nem egyezik meg az első sorral!");
+
+                for (int x = 0; x < width; x++)
+                {
+                    char cellType = currentRow[x];
+
+                    Field currentField = new Field(x, y);
+
+                    switch (cellType)
+                    {
+                        case '.':
+                            // Üres mező, content marad null.
+                            break;
+
+                        case 'R':
+                            // Út
+                            Road road = new Road();
+                            currentField.Content = road;
+                            // Itt később be lehet kötni a DirectionMask generálást is (?)
+                            break;
+
+                        case 'C':
+                            // Város
+                            City city = new City();
+                            currentField.Content = city;
+                            newMap.Cities.Add(city);
+                            break;
+
+                        case 'F':
+                            // Gyár
+                            Factory factory = new Factory();
+                            currentField.Content = factory;
+                            newMap.Industries.Add(factory);
+                            break;
+
+                        default:
+                            System.Diagnostics.Debug.WriteLine($"Figyelmeztetés: Ismeretlen karakter a térképen: '{cellType}' az X:{x}, Y:{y} pozíción.");
+                            break;
+                    }
+
+                    newMap.Fields[x, y] = currentField;
+                }
+            }
+
+            UpdateRoadConnections(newMap);
+
+            return newMap;
+        }
+
+        // Út irányainak kiszámolása a DirectionMask-kal
+        public void UpdateRoadConnections(Map map)
+        {
+            for (int x = 0; x < map.Fields.GetLength(0); x++)
+            {
+                for (int y = 0; y < map.Fields.GetLength(1); y++)
+                {
+                    Field currentField = map.Fields[x, y];
+
+                    if (currentField != null && currentField.Content is Road currentRoad)
+                    {
+                        currentRoad.ResetConnections();
+
+                        Field? up = map.GetField(x, y - 1);
+                        Field? down = map.GetField(x, y + 1);
+                        Field? left = map.GetField(x - 1, y);
+                        Field? right = map.GetField(x + 1, y);
+
+                        // Fel
+                        if (up != null && (up.Content is Road || up.Content is City))
+                            currentRoad.AddConnection(DirectionMask.UP);
+
+                        // Lef
+                        if (down != null && (down.Content is Road || down.Content is City))
+                            currentRoad.AddConnection(DirectionMask.DOWN);
+
+                        // Bal
+                        if (left != null && (left.Content is Road || left.Content is City))
+                            currentRoad.AddConnection(DirectionMask.LEFT);
+
+                        // Jobb
+                        if (right != null && (right.Content is Road || right.Content is City))
+                            currentRoad.AddConnection(DirectionMask.RIGHT);
+                    }
+                }
+            }
+        }
+
+        public void BuildRoadAt(int x, int y)
+        {
+            Field? targetField = GameMap.GetField(x, y);
+
+            if (targetField != null && targetField.Content == null)
+            {
+                if (!Economy.CanAfford(100)) return;
+                Economy.DeductCost(100);
+
+                targetField.Content = new Road();
+
+                UpdateRoadConnections(GameMap);
+            }
+        }
+
+        public void DeleteRoadAt(int x, int y)
+        {
+            Field? targetField = GameMap.GetField(x, y);
+
+            if (targetField != null && targetField.Content is Road)
+            {
+                targetField.Content = null;
+
+                UpdateRoadConnections(GameMap);
+            }
         }
 
         public void Start()

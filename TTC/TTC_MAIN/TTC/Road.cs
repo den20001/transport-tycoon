@@ -8,11 +8,15 @@ namespace TTC
 {
     public class Road : MapObject
     {
-        public DirectionMask Connections;
-        public bool HasTrafficLight;
-        private TrafficLight? TrafficLight;
+        public DirectionMask Connections { get; private set; }
+        private TrafficLight? TrafficLight { get; set; }
+        public bool HasTrafficLight { get; set; }
+        public bool IsCityRoad { get; set; }
 
-        public bool IsCityRoad {  get; set; }
+        public Road(DirectionMask initialConnections = DirectionMask.NONE)
+        {
+            Connections = initialConnections;
+        }
 
         public override bool IsPassable() => true;
 
@@ -43,6 +47,16 @@ namespace TTC
             }
 
             return list;
+        }
+
+        public void AddConnection(DirectionMask newDirection)
+        {
+            Connections |= newDirection;
+        }
+
+        public void ResetConnections()
+        {
+            Connections = DirectionMask.NONE;
         }
     }
 }

@@ -6,10 +6,19 @@ using System.Threading.Tasks;
 
 namespace TTC
 {
+    public enum CityField { Empty, House, Pond }
+
     public class City : MapObject
     {
         private int Population;
         private int PassengerCount;
+
+        public CityField CityFieldType { get; private set; }
+
+        public City(CityField type = CityField.House)
+        {
+            CityFieldType = type;
+        }
 
         public override bool IsPassable() => false;
 

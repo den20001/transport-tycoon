@@ -9,10 +9,10 @@ namespace TTC
 {
     public class Field
     {
-        private int X;
-        private int Y;
+        public int X { get; private set; }
+        public int Y { get; private set; }
 
-        public int height;
+        public int Height { get; private set; }
 
         //Ezek null adatok lehetnek, ha az adott field nem Slope
         public Directions? Direction;
@@ -20,6 +20,12 @@ namespace TTC
 
         public MapObject? Content;
 
+        public Field(int x, int y, int height = 1)
+        {
+            this.X = x;
+            this.Y = y;
+            this.Height = height;
+        }
 
         public int GetX() { return X; }
         public int GetY() { return Y; }
