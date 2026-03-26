@@ -26,6 +26,10 @@ namespace TTC
         private Timer _timer;
         private Stopwatch _stopwatch;
         private double _lastTickTime;
+        public double InGameHours { get; private set; } = 0.0;
+
+        public event EventHandler<double>? GameAdvanced;
+        
 
         public GameEngine(string filename)
         {
@@ -239,7 +243,14 @@ namespace TTC
             foreach(var vehicle in Vehicles) vehicle.Move(deltaTime);
 
             // Economy (időszakos levonás)
-            Economy.Tick(deltaTime); 
+            Economy.Tick(deltaTime);
+
+            // 1 mp (1x sebességen) 10 játékbeli perc
+            InGameHours += deltaTime * (10.0 / 60.0);
+
+            if (InGameHours >= 24.0) InGameHours -= 24.0;
+
+            GameAdvanced?.Invoke(this, deltaTime);
         }
 
         private void HandleBankruptcy()

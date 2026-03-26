@@ -1,9 +1,19 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using TTC;
 
 namespace TTC_MAIN.ViewModels;
+
+public enum ToolMode
+{
+    None,
+    BuildRoad,
+    Bulldozer
+}
 
 public partial class MainViewModel : ViewModelBase
 {
@@ -12,7 +22,14 @@ public partial class MainViewModel : ViewModelBase
     private readonly GameEngine _engine;
     private const int CellSize = 40; // px
 
-    
+    public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
+    public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
+
+    public bool IsPauseActive => _engine.CurrentSpeed == GameSpeed.Pause;
+    public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
+    public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
+    public bool IsSpeed4Active => _engine.CurrentSpeed == GameSpeed.SuperFast;
+
     [ObservableProperty]
     private double _mapWidth;
 
@@ -23,6 +40,15 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private double _currentBalance;
 
+    [ObservableProperty]
+    private ToolMode _activeTool = ToolMode.None;
+
+    [ObservableProperty]
+    private string _gameTimeDisplay = "00:00";
+
+    [ObservableProperty]
+    private string _regionName = "Silicon Valley";
+
     public MainViewModel()
     {
         Vehicles = new ObservableCollection<VehicleViewModel>();
@@ -30,6 +56,7 @@ public partial class MainViewModel : ViewModelBase
 
         _engine = new GameEngine("Assets/Maps/map1.txt");
         CurrentBalance = _engine.Economy.Balance;
+        _engine.GameAdvanced += Engine_GameAdvanced;
 
         var fieldsArray = _engine.GameMap.Fields;
         MapWidth = fieldsArray.GetLength(0) * CellSize;
@@ -54,19 +81,65 @@ public partial class MainViewModel : ViewModelBase
         if (int.TryParse(speedParam, out int speedMultiplier))
         {
             _engine.SetSpeed(speedMultiplier);
+
+            OnPropertyChanged(nameof(IsPauseActive));
+            OnPropertyChanged(nameof(IsStartActive));
+            OnPropertyChanged(nameof(IsSpeed2Active));
+            OnPropertyChanged(nameof(IsSpeed4Active));
         }
     }
 
     [RelayCommand]
-    private void BuildRoad(FieldViewModel clickedField)
+    private void SelectTool(string toolName)
+    {
+        if (toolName == "Road") ActiveTool = ToolMode.BuildRoad;
+        else if (toolName == "Bulldozer") ActiveTool = ToolMode.Bulldozer;
+        else ActiveTool = ToolMode.None;
+    }
+
+    [RelayCommand]
+    private void HandleFieldClick(FieldViewModel clickedField)
     {
         if (clickedField == null) return;
 
-        _engine.BuildRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+        if (ActiveTool == ToolMode.BuildRoad)
+        {
+            _engine.BuildRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
+        else if (ActiveTool == ToolMode.Bulldozer)
+        {
+            _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
 
-        foreach (var fieldVm in MapFields)
+        var fieldsToUpdate = MapFields.Where(f =>
+            Math.Abs(f.LogicalX - clickedField.LogicalX) <= 1 &&
+            Math.Abs(f.LogicalY - clickedField.LogicalY) <= 1);
+
+        foreach (var fieldVm in fieldsToUpdate)
         {
             fieldVm.UpdateImage();
         }
+    }
+
+    private void Engine_GameAdvanced(object? sender, double deltaTime)
+    {
+        // grafikus szál
+        Dispatcher.UIThread.Post(() =>
+        {
+            int hours = (int)_engine.InGameHours;
+            int minutes = (int)((_engine.InGameHours - hours) * 60);
+
+            GameTimeDisplay = $"{hours:D2}:{minutes:D2}";
+
+            CurrentBalance = _engine.Economy.Balance;
+
+            // TODO: járművek mozgatásának frissítése itt
+        });
+    }
+
+    partial void OnActiveToolChanged(ToolMode value)
+    {
+        OnPropertyChanged(nameof(IsRoadToolActive));
+        OnPropertyChanged(nameof(IsBulldozerToolActive));
     }
 }

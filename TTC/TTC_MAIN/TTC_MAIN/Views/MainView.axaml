@@ -16,7 +16,6 @@
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="CornerRadius" Value="15"/>
             <Setter Property="Background" Value="#CC000000"/>
-            <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Margin" Value="2"/>
         </Style>
@@ -24,15 +23,46 @@
             <Setter Property="Background" Value="#EE222222"/>
             <Setter Property="Foreground" Value="Gold"/>
         </Style>
+        <Style Selector="Button.speedbtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="5"/>
+        </Style>
+        <Style Selector="Button.speedbtn.active">
+            <Setter Property="Background" Value="#333333"/> 
+        </Style>
+
+        <Style Selector="Button.toolbtn">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#0078D7"/>
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+        </Style>
+        <Style Selector="Button.toolbtn.active">
+            <Setter Property="Background" Value="#0078D7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#005A9E"/>
+        </Style>
+
+        <Style Selector="Button.bulldozerbtn">
+            <Setter Property="Background" Value="#FFEECC"/>
+            <Setter Property="Foreground" Value="DarkOrange"/>
+            <Setter Property="BorderBrush" Value="Orange"/>
+        </Style>
+        <Style Selector="Button.bulldozerbtn.active">
+            <Setter Property="Background" Value="DarkOrange"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Red"/>
+        </Style>
     </UserControl.Styles>
 
   <Grid>
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-      
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="True" Background="#111111">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        
         <Grid>
-          
           <ItemsControl ItemsSource="{Binding MapFields}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -40,23 +70,21 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.Styles>
-              <Style Selector="ContentPresenter">
+              <Style Selector="ContentPresenter" x:DataType="vm:FieldViewModel">
                 <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
                 <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
               </Style>
             </ItemsControl.Styles>
-            
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Command="{Binding #RootControl.DataContext.BuildRoadCommand}"
+                <Button Command="{Binding $parent[UserControl].DataContext.HandleFieldClickCommand}"
                         CommandParameter="{Binding}"
                         Padding="0" Margin="0" BorderThickness="0" Background="Transparent"
                         Width="40" Height="40">
-                    <Image Source="{Binding CellImage}" Width="40" Height="40" />
+                  <Image Source="{Binding CellImage}" Width="40" Height="40" />
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
-            
           </ItemsControl>
 
           <ItemsControl ItemsSource="{Binding Vehicles}">
@@ -66,7 +94,7 @@
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.Styles>
-              <Style Selector="ContentPresenter">
+              <Style Selector="ContentPresenter" x:DataType="vm:VehicleViewModel">
                 <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
                 <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
               </Style>
@@ -77,25 +105,87 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          
         </Grid>
-        
       </StackPanel>
-      
     </ScrollViewer>
 
-    <Border Background="#CC000000" VerticalAlignment="Top" Padding="15,10" CornerRadius="0,0,10,10" HorizontalAlignment="Center">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <TextBlock Text="{Binding CurrentBalance, StringFormat='Egyenleg: {0} Ft'}" 
-                   Foreground="Gold" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,20,0"/>
-        <TextBlock Text="Idő:" Foreground="White" VerticalAlignment="Center"/>
-<!-- TODO: itt vmi normálisabban kinéző gombokat tenni, stylesban szórakozni vele esetleg -->     
-        <Button Content="⏸" Command="{Binding SetSpeedCommand}" CommandParameter="0" ToolTip.Tip="Szünet"/>
-        <Button Content="▶" Command="{Binding SetSpeedCommand}" CommandParameter="1" ToolTip.Tip="Normál (1x)"/>
-        <Button Content="⏩" Command="{Binding SetSpeedCommand}" CommandParameter="2" ToolTip.Tip="Gyors (2x)"/>
-        <Button Content="⏭︎" Command="{Binding SetSpeedCommand}" CommandParameter="4" ToolTip.Tip="Szupergyors (4x)"/>
-      </StackPanel>
-    </Border>
+    <StackPanel Grid.Row="1" Background="#F2F2F2">
+      
+      <Border Background="Black" BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,5,0,5">
+              
+            <Button Command="{Binding SelectToolCommand}" CommandParameter="None" HotKey="Escape" Width="0" Height="0" Opacity="0" Focusable="False" />
 
+            <Button Classes="toolbtn" Classes.active="{Binding IsRoadToolActive}" 
+                    Content="Útépítés" Command="{Binding SelectToolCommand}" CommandParameter="Road" 
+                    BorderThickness="1" Padding="15,5" FontSize="14"/>
+            
+            <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Content="Terraformálás" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            
+            <Button Classes="bulldozerbtn" Classes.active="{Binding IsBulldozerToolActive}" 
+                    Command="{Binding SelectToolCommand}" CommandParameter="Bulldozer" 
+                    BorderThickness="1" Padding="15,5" Margin="15,0,0,0" FontSize="14">
+                <Image Source="/Assets/UI elements/bulldozer.png" Width="24" Height="24" />
+            </Button>
+
+            
+          </StackPanel>
+      </Border>
+
+      <Border BorderBrush="#DDDDDD" BorderThickness="0,1,0,0" Background="Black" Padding="0">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="2*" />
+          </Grid.ColumnDefinitions>
+
+          <Button Grid.Column="0" Content="Home" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                  Background="Transparent" Foreground="White" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="15"/>
+
+          <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="10,0">
+            <StackPanel Orientation="Horizontal">
+                <Button Classes="speedbtn" Classes.active="{Binding IsPauseActive}" 
+                        Command="{Binding SetSpeedCommand}" CommandParameter="0" Padding="5">
+                  <Image Source="/Assets/UI elements/pause.png" Width="24" Height="24" />
+                </Button>
+    
+                <Button Classes="speedbtn" Classes.active="{Binding IsStartActive}" 
+                        Command="{Binding SetSpeedCommand}" CommandParameter="1" Padding="5">
+                  <Image Source="/Assets/UI elements/start.png" Width="24" Height="24" />
+                </Button>
+    
+                <Button Classes="speedbtn" Classes.active="{Binding IsSpeed2Active}"
+                        Command="{Binding SetSpeedCommand}" CommandParameter="2" Padding="5">
+                  <Image Source="/Assets/UI elements/speed2.png" Width="24" Height="24" />
+                </Button>
+    
+                <Button Classes="speedbtn" Classes.active="{Binding IsSpeed4Active}"
+                        Command="{Binding SetSpeedCommand}" CommandParameter="4" Padding="5">
+                  <Image Source="/Assets/UI elements/speed4.png" Width="24" Height="24" />
+                </Button>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="15">
+            <TextBlock Text="{Binding GameTimeDisplay}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          </Border>
+
+          <Border Grid.Column="3" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="15">
+            <TextBlock Text="{Binding CurrentBalance, StringFormat='{}{0} Ft'}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          </Border>
+
+          <Border Grid.Column="4" Padding="15">
+            <TextBlock Text="{Binding RegionName}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          </Border>
+
+        </Grid>
+      </Border>
+      
+    </StackPanel>
   </Grid>
 </UserControl>
