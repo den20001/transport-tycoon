@@ -18,18 +18,19 @@ namespace TTC
 
     public class GameEngine
     {
-        public Map GameMap { get; private set; }
-        public List<Vehicle> Vehicles { get; private set; }
-        public EconomyManager Economy { get; private set; }
-
         public GameSpeed CurrentSpeed { get; private set; } = GameSpeed.Pause;
         private Timer _timer;
         private Stopwatch _stopwatch;
         private double _lastTickTime;
+        private double _forestUpdateTimer = 0;
+
+        public Map GameMap { get; private set; }
+        public List<Vehicle> Vehicles { get; private set; }
+        public EconomyManager Economy { get; private set; }
         public double InGameHours { get; private set; } = 0.0;
 
         public event EventHandler<double>? GameAdvanced;
-        
+        public event EventHandler<Field>? ForestGrew;
 
         public GameEngine(string filename)
         {
@@ -108,6 +109,12 @@ namespace TTC
                             newMap.Industries.Add(factory);
                             break;
 
+                        case 'T':
+                            // Erdő
+                            Forest forest = new Forest(new Random().Next(1, 5));
+                            currentField.Content = forest;
+                            break;
+
                         default:
                             System.Diagnostics.Debug.WriteLine($"Figyelmeztetés: Ismeretlen karakter a térképen: '{cellType}' az X:{x}, Y:{y} pozíción.");
                             break;
@@ -164,12 +171,24 @@ namespace TTC
         {
             Field? targetField = GameMap.GetField(x, y);
 
-            if (targetField != null && targetField.Content == null)
+            if (targetField != null)
             {
-                if (!Economy.CanAfford(100)) return;
-                Economy.DeductCost(100);
+                if(targetField.Content == null)
+                {
+                    if(!TryPayCost(100)) return;
+                }
+                else if(targetField.Content is Forest)
+                {
+                    if (!TryPayCost(150)) return;
+                }
+                else if (targetField.Content != null)
+                {
+                    return;
+                }
 
                 targetField.Content = new Road();
+
+                ForestGrew?.Invoke(this, targetField);
 
                 UpdateRoadConnections(GameMap);
             }
@@ -220,20 +239,6 @@ namespace TTC
             // TODO event, h a UI-on is látszódjon, h melyik gomb aktív
         }
 
-        private void Timer_Tick(object? sender, EventArgs e)
-        {
-            double currentTime = _stopwatch.Elapsed.TotalSeconds;
-
-            // valós eltelt időt az utolsó lefutás óta
-            double rawDeltaTime = currentTime - _lastTickTime;
-            _lastTickTime = currentTime;
-
-            // sebeség
-            double gameDeltaTime = rawDeltaTime * (int)CurrentSpeed;
-
-            Tick(gameDeltaTime);
-        }
-
         public void Tick(double deltaTime)
         {
             // Városok és Ipar frissítése
@@ -247,10 +252,84 @@ namespace TTC
 
             // 1 mp (1x sebességen) 10 játékbeli perc
             InGameHours += deltaTime * (10.0 / 60.0);
-
             if (InGameHours >= 24.0) InGameHours -= 24.0;
 
+            _forestUpdateTimer += deltaTime * (10.0 / 60.0);         
+            if (_forestUpdateTimer >= 6.0) // 6 játékbeli óránként
+            {
+                _forestUpdateTimer -= 6.0;
+                UpdateForests();
+            }
+
             GameAdvanced?.Invoke(this, deltaTime);
+        }
+
+        private void UpdateForests()
+        {
+            Random rnd = new Random();
+            List<Action> pendingChanges = new List<Action>();
+
+            for (int x = 0; x < GameMap.Fields.GetLength(0); x++)
+            {
+                for (int y = 0; y < GameMap.Fields.GetLength(1); y++)
+                {
+                    Field field = GameMap.Fields[x, y];
+
+                    if (field.Content is Forest forest)
+                    {
+                        // Növekedés
+                        bool grew = forest.Grow(out bool wantsToSpread);
+
+                        if (grew)
+                        {
+                            pendingChanges.Add(() => ForestGrew?.Invoke(this, field));
+                        }
+
+                        // Terjedés
+                        if (wantsToSpread)
+                        {
+                            List<Field> emptyNeighbors = GetEmptyNeighbors(x, y);
+
+                            if (emptyNeighbors.Count > 0)
+                            {
+                                Field target = emptyNeighbors[rnd.Next(emptyNeighbors.Count)];
+                                pendingChanges.Add(() => {
+                                    target.Content = new Forest(1);
+                                    ForestGrew?.Invoke(this, target);
+                                });
+                            }
+                        }
+                    }
+                    else if (field.Content == null)
+                    {
+                        // Random: Üres mezőn 2%, h megjelenik egy fa
+                        if (rnd.NextDouble() < 0.02)
+                        {
+                            pendingChanges.Add(() => {
+                                field.Content = new Forest(1);
+                                ForestGrew?.Invoke(this, field);
+                            });
+                        }
+                    }
+                }
+            }
+
+            foreach (var change in pendingChanges) change();
+        }
+
+        private List<Field> GetEmptyNeighbors(int x, int y)
+        {
+            List<Field> empty = new();
+            Field?[] neighbors = {
+                GameMap.GetField(x, y - 1), GameMap.GetField(x, y + 1),
+                GameMap.GetField(x - 1, y), GameMap.GetField(x + 1, y)
+            };
+
+            foreach (var n in neighbors)
+            {
+                if (n != null && n.Content == null) empty.Add(n);
+            }
+            return empty;
         }
 
         private void HandleBankruptcy()
@@ -259,6 +338,26 @@ namespace TTC
 
             // TODO: Game Over ablakot feldobnia a UI-nak
             System.Diagnostics.Debug.WriteLine("Csődbe mentél! A játék véget ért.");
+        }
+
+        private void Timer_Tick(object? sender, EventArgs e)
+        {
+            double currentTime = _stopwatch.Elapsed.TotalSeconds;
+
+            // valós eltelt idő az utolsó lefutás óta
+            double rawDeltaTime = currentTime - _lastTickTime;
+            _lastTickTime = currentTime;
+
+            // sebeség
+            double gameDeltaTime = rawDeltaTime * (int)CurrentSpeed;
+
+            Tick(gameDeltaTime);
+        }
+
+        private bool TryPayCost(double cost)
+        {
+            if (!Economy.CanAfford(cost)) return false;
+            Economy.DeductCost(cost); return true;
         }
     }
 }

@@ -57,6 +57,7 @@ public partial class MainViewModel : ViewModelBase
         _engine = new GameEngine("Assets/Maps/map1.txt");
         CurrentBalance = _engine.Economy.Balance;
         _engine.GameAdvanced += Engine_GameAdvanced;
+        _engine.ForestGrew += Engine_ForestGrew;
 
         var fieldsArray = _engine.GameMap.Fields;
         MapWidth = fieldsArray.GetLength(0) * CellSize;
@@ -111,6 +112,8 @@ public partial class MainViewModel : ViewModelBase
             _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
         }
 
+        CurrentBalance = _engine.Economy.Balance;
+
         var fieldsToUpdate = MapFields.Where(f =>
             Math.Abs(f.LogicalX - clickedField.LogicalX) <= 1 &&
             Math.Abs(f.LogicalY - clickedField.LogicalY) <= 1);
@@ -134,6 +137,16 @@ public partial class MainViewModel : ViewModelBase
             CurrentBalance = _engine.Economy.Balance;
 
             // TODO: járművek mozgatásának frissítése itt
+        });
+    }
+
+    private void Engine_ForestGrew(object? sender, Field e)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            var fieldVm = MapFields.FirstOrDefault(f => f.LogicalX == e.GetX() && f.LogicalY == e.GetY());
+
+            fieldVm?.UpdateImage();
         });
     }
 

@@ -8,29 +8,35 @@ namespace TTC
 {
     public class Forest : MapObject
     {
-        public int TreeCount;
+        public int TreeCount{ get; private set; }
 
         private double growthTimer = 0.0;
-        private const double growthInterval = 15.0; //seconds
 
-        public void Grow(double deltaTime) //gets deltaTime from GameEngine
+        public Forest(int initialCount = 1)
         {
-            growthTimer += deltaTime;
+            TreeCount = initialCount;
+        }
 
-            if (growthTimer >= growthInterval)
+        public bool Grow(out bool wantsToSpread)
+        {
+            bool visualChanged = false;
+            wantsToSpread = false;
+            Random rnd = new Random();
+
+            // 20%, h növekedik a mezőn
+            if (TreeCount < 4 && rnd.NextDouble() < 0.2)
             {
-                if (TreeCount < 4)
-                {
-                    TreeCount++;
-                }
-
-                if (TreeCount >= 3)
-                {
-                    //implementálni kell még azt, hogy szomszédos mezőket is erdősítse
-                }
-
-                growthTimer = 0.0;
+                TreeCount++;
+                visualChanged = true;
             }
+
+            // 10%, h mellette is erdősít
+            if (TreeCount >= 3 && rnd.NextDouble() < 0.10)
+            {
+                wantsToSpread = true;
+            }
+
+            return visualChanged;
         }
 
         public override bool IsPassable() => false;

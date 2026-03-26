@@ -129,6 +129,18 @@ namespace TTC_MAIN.ViewModels
                 };
             }
 
+            if(_field.Content is Forest forest)
+            {
+                if(forest.TreeCount == 1)
+                    return GetCachedImage("Assets/Map/forest/forest_1.png");
+                if (forest.TreeCount == 2)
+                    return GetCachedImage("Assets/Map/forest/forest_2.png");
+                if (forest.TreeCount == 3)
+                    return GetCachedImage("Assets/Map/forest/forest_3.png");
+                if (forest.TreeCount == 4)
+                    return GetCachedImage("Assets/Map/forest/forest_4.png");
+            }
+
             // Biztonsági tartalék, ha valami ismeretlen dolog lenne a mezőn
             return GetCachedImage("Assets/Map/flat/flat1.png");
         }
