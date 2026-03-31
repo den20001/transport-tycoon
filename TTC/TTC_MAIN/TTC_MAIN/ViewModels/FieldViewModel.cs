@@ -78,7 +78,7 @@ namespace TTC_MAIN.ViewModels
             if (_field.Content is Factory factory)
             {
                 if (factory.Type == FactoryType.Forestry)
-                    return GetCachedImage("Assets/Map/factory/forestry.png");
+                    return GetCachedImage("Assets/Map/factory/forestry_v2.png");
 
                 if (factory.Type == FactoryType.Iron)
                     return GetCachedImage("Assets/Map/factory/iron_factory.png");
@@ -119,13 +119,13 @@ namespace TTC_MAIN.ViewModels
                     DirectionMask.UP | DirectionMask.DOWN | DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Junction.png"),
 
                     // Zsákutcák ?
-                    DirectionMask.UP => GetCachedImage("Assets/Map/roads/Road_Up_Down.png"), // külön zsákutca kép?
-                    DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Road_Up_Down.png"),
-                    DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Road_Left_Right.png"),
-                    DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Left_Right.png"),
+                    DirectionMask.UP => GetCachedImage("Assets/Map/roads/Dead_End_Up.png"),
+                    DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Dead_End_Down.png"),
+                    DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Dead_End_Left.png"),
+                    DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Dead_End_Right.png"),
 
                     // Alapértelmezett (Ha valamiért nincs bekötve sehova, pl építés alatt)?
-                    _ => GetCachedImage("Assets/Map/roads/Junction.png")
+                    _ => GetCachedImage("Assets/Map/roads/Road_Dot.png")
                 };
             }
 
