@@ -81,7 +81,11 @@
                         CommandParameter="{Binding}"
                         Padding="0" Margin="0" BorderThickness="0" Background="Transparent"
                         Width="40" Height="40">
-                  <Image Source="{Binding CellImage}" Width="40" Height="40" />
+					<Grid Width="40" Height="40">
+						<Image Source="{Binding BaseImage}"/>
+						<Image Source="{Binding OverlayImage}"/>
+					</Grid>
+                  
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
