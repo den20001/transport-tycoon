@@ -70,5 +70,100 @@ namespace TTC
 
             return neighbours;
         }
+
+        private Directions Opposite(Directions dir)
+        {
+            return dir switch
+            {
+                Directions.UP => Directions.DOWN,
+                Directions.DOWN => Directions.UP,
+                Directions.LEFT => Directions.RIGHT,
+                Directions.RIGHT => Directions.LEFT,
+                _ => throw new Exception("Invalid direction")
+            };
+        }
+        public List<Field> FindRoute(Field start, Field end, Directions startDirection)
+        {
+            var queue = new Queue<(Field field, Directions dir)>();
+            var visited = new HashSet<(Field, Directions)>();
+            var parent = new Dictionary<(Field, Directions), (Field, Directions)>();
+
+            queue.Enqueue((start, startDirection));
+            visited.Add((start, startDirection));
+
+            while (queue.Count > 0)
+            {
+                var (current, dir) = queue.Dequeue();
+
+                if (current == end)
+                {
+                    return ReconstructPath(parent, (current, dir));
+                }
+
+                var road = current.Content as Road;
+                if (road == null) continue;
+
+                var directions = road.GetAvailableDirections();
+
+                // Remove reverse direction
+                var opposite = Opposite(dir);
+                var validDirections = directions
+                    .Where(d => d != opposite)
+                    .ToList();
+
+                // If no other option → allow turning back
+                if (validDirections.Count == 0)
+                {
+                    validDirections = directions.ToList();
+                }
+
+                foreach (var nextDir in validDirections)
+                {
+                    Field nextField;
+                    if (nextDir == Directions.UP) {
+                        nextField = Fields[current.GetX() - 1, current.GetY()];
+                    }
+                    else if (nextDir == Directions.DOWN) {
+                        nextField = Fields[current.GetX() + 1, current.GetY()];
+                    }
+                    else if (nextDir == Directions.LEFT) {
+                        nextField = Fields[current.GetX(), current.GetY() - 1];
+                    }
+                    else {
+                        nextField = Fields[current.GetX(), current.GetY() + 1];
+                    }
+
+                    if (nextField?.Content is not Road)
+                        continue;
+
+                    var state = (nextField, nextDir);
+
+                    if (visited.Contains(state))
+                        continue;
+
+                    visited.Add(state);
+                    parent[state] = (current, dir);
+                    queue.Enqueue(state);
+                }
+            }
+
+            return null; // no path
+        }
+        private List<Field> ReconstructPath(Dictionary<(Field, Directions), (Field, Directions)> parent,(Field field, Directions dir) endState)
+        {
+            var path = new List<Field>();
+            var current = endState;
+
+            while (parent.ContainsKey(current))
+            {
+                path.Add(current.field);
+                current = parent[current];
+            }
+
+            path.Add(current.field);
+            path.Reverse();
+
+            return path;
+        }
     }
 }

@@ -16,7 +16,7 @@ namespace TTC
         public int Y { get; protected set; }
         private int timeTillMaintenance;
 
-        protected Field logicPos;
+        public Field logicPos { get; protected set; }
         protected int fillLevel = 0;
 
         public readonly int Capacity;
@@ -25,7 +25,9 @@ namespace TTC
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
 
-        public int Heading { private set; get; }
+        public Directions LogicHeading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a VisualHeading még nem.
+        //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
+        public int VisualHeading { private set; get; } //Merre néz a jármű viewban. Ha ez eltér a LogicHeadingtől (0 = fel, 90 = jobbra...), akkor ahogy a jármű halad a mezőn folyamatosan változnia kell
         public int PurchasePrice { get; protected set; }
 
         public double VisualX { get; protected set; }
@@ -38,15 +40,12 @@ namespace TTC
 
         public string CargoType = "";
 
-        private Route route;
-
-        public bool IsVisible{
-            get
-            {
-                return route != null && route.route is not null;
-            }
-        }
         private bool isStopped;
+
+        //Útvonal információk
+        public List<Field> Route { get; set; }
+        public List<Field> Stops { get; set; }
+        public int NextStop { get; set; } //index in Stops
 
         public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
         {
@@ -60,7 +59,7 @@ namespace TTC
         public virtual void Move(double deltaTime)
         {
             // Ha a jármű áll, nincs útvonala, vagy nincs célmezője
-            if (isStopped || route == null || targetField == null) return;
+            if (isStopped || targetField == null) return;
 
             // Mennyit haladhat előre ebben a tickben
             double moveDistance = CurrSpeed * deltaTime;

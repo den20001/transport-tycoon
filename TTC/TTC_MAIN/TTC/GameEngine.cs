@@ -307,6 +307,7 @@ namespace TTC
                 ForestGrew?.Invoke(this, targetField);
 
                 UpdateRoadConnections(GameMap);
+                UpdateVehicleRoutes();
             }
         }
 
@@ -314,11 +315,66 @@ namespace TTC
         {
             Field? targetField = GameMap.GetField(x, y);
 
-            if (targetField != null && targetField.Content is Road)
+            foreach (var v in Vehicles)
+            {
+                if (v.Stops.Contains(targetField))
+                {
+                    while (v.Stops.Contains(targetField))
+                    {
+                        v.Stops.Remove(targetField);
+                    }
+                    if (v.Stops.Count <= 1)
+                    {
+                        //MoveToInactive(v); //TODO: aktív/inaktív járművek és köztük átmozgás
+                    }
+                }
+                if (v.logicPos == targetField)
+                {
+                    return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
+                }
+            }
+
+                    if (targetField != null && targetField.Content is Road)
             {
                 targetField.Content = null;
 
                 UpdateRoadConnections(GameMap);
+                UpdateVehicleRoutes();
+            }
+        }
+        private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
+        {
+            foreach(var v in Vehicles) //TODO: ezt át kell írni ActiveVehicles-re, amikor az aktív/inaktív járművek implementálva lesznek.
+            {
+                if (v.Stops.Count > 0) UpdateVehicleRoutes(v);
+            }
+        }
+        private void UpdateVehicleRoutes(Vehicle v) //Útvonal a következő megállóig.
+        //Nem lehet az egész útvonalat egyben legenerálni, mivel nem feltételezhető, hogy az autó jelenlegi pozíciója rajta van ezen az útvonalon
+        //Kell egy EventHandler, ami meghívja ezt a függvényt, amikor egy jármű el akar indulni megállóból.
+        {
+            if (v.Stops[v.NextStop] == v.logicPos)
+            {
+                v.NextStop++; 
+                if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
+            }
+            List<Field> newRoute = null;
+            while (v.Stops[v.NextStop] != v.logicPos)
+            {
+                newRoute = GameMap.FindRoute(v.logicPos, v.Stops[v.NextStop], v.LogicHeading);
+                if (newRoute == null)
+                {
+                    v.NextStop++;
+                    if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
+                }
+            }
+            if (newRoute == null)
+            {
+                //MoveToInactive(v);
+            }
+            else
+            {
+                v.Route = newRoute;
             }
         }
 
