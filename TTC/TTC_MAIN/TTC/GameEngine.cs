@@ -151,6 +151,9 @@ namespace TTC
                     current.Direction = null;
                     current.Difference = null;
 
+                    int bestDiff = 0;
+                    Directions? bestDir = null;
+
                     // négy szomszéd vizsgálata
                     var neighbors = new (int nx, int ny, Directions dir)[]
                     {
@@ -166,16 +169,20 @@ namespace TTC
                             continue;
 
                         Field neighbor = map.Fields[nx, ny];
-
                         int diff = neighbor.Height - current.Height;
 
-                        // csak ha felfelé megy
-                        if (diff > 0 && diff <= 2)
+                        // csak felfelé érdekes
+                        if (diff > bestDiff && diff <= 2)
                         {
-                            current.Direction = dir;
-                            current.Difference = diff;
-                            break; // egy irány elég
+                            bestDiff = diff;
+                            bestDir = dir;
                         }
+                    }
+
+                    if (bestDir.HasValue)
+                    {
+                        current.Direction = bestDir;
+                        current.Difference = bestDiff;
                     }
                 }
             }
@@ -200,23 +207,80 @@ namespace TTC
                         Field? right = map.GetField(x + 1, y);
 
                         // Fel
-                        if (up != null && (up.Content is Road || up.Content is City))
+                        if (IsValidRoadConnection(currentField, up, Directions.UP))
                             currentRoad.AddConnection(DirectionMask.UP);
 
-                        // Lef
-                        if (down != null && (down.Content is Road || down.Content is City))
+                        // Le
+                        if (IsValidRoadConnection(currentField, down, Directions.DOWN))
                             currentRoad.AddConnection(DirectionMask.DOWN);
 
                         // Bal
-                        if (left != null && (left.Content is Road || left.Content is City))
+                        if (IsValidRoadConnection(currentField, left, Directions.LEFT))
                             currentRoad.AddConnection(DirectionMask.LEFT);
 
                         // Jobb
-                        if (right != null && (right.Content is Road || right.Content is City))
+                        if (IsValidRoadConnection(currentField, right, Directions.RIGHT))
                             currentRoad.AddConnection(DirectionMask.RIGHT);
                     }
                 }
             }
+        }
+
+        private bool IsValidRoadConnection(Field current, Field? neighbour, Directions dirToNeighbour)
+        {
+            if (neighbour == null) return false;
+
+            if (neighbour.Content is City || neighbour.Content is Factory)
+            {
+                // csak a current mezőt nézzük
+                return IsDirectionAllowed(current, dirToNeighbour);
+            }
+
+            if (neighbour.Content is not Road)
+                return false;
+
+            int heightDiff = neighbour.Height - current.Height;
+
+            // =========================
+            // AZONOS MAGASSÁG
+            // =========================
+            if (heightDiff == 0)
+            {
+                return IsDirectionAllowed(current, dirToNeighbour) &&
+                       IsDirectionAllowed(neighbour, GetOppositeDirection(dirToNeighbour));
+            }
+
+            // =========================
+            // LEJTŐ (diff = 1)
+            // =========================
+            if (Math.Abs(heightDiff) == 1)
+            {
+                return IsDirectionAllowed(current, dirToNeighbour) &&
+                       IsDirectionAllowed(neighbour, GetOppositeDirection(dirToNeighbour));
+            }
+
+            return false;
+        }
+
+        private bool IsDirectionAllowed(Field field, Directions dir)
+        {
+            if (field.Direction == null)
+                return true;
+
+            return dir == field.Direction ||
+                   dir == GetOppositeDirection(field.Direction.Value);
+        }
+
+        private Directions GetOppositeDirection(Directions dir)
+        {
+            return dir switch
+            {
+                Directions.UP => Directions.DOWN,
+                Directions.DOWN => Directions.UP,
+                Directions.RIGHT => Directions.LEFT,
+                Directions.LEFT => Directions.RIGHT,
+                _ => dir
+            };
         }
 
         public void BuildRoadAt(int x, int y)
