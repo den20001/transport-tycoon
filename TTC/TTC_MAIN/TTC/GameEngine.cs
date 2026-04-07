@@ -148,19 +148,27 @@ namespace TTC
                         Field? right = map.GetField(x + 1, y);
 
                         // Fel
-                        if (up != null && (up.Content is Road || up.Content is City))
+                        if (up != null && (up.Content is Road /*|| up.Content is City*/)
+                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.DOWN || up.Difference is null || up.Direction is null)) ||
+                            (up.Height == currentField.Height-1 && (up.Difference == 1 && up.Direction == Directions.UP))))
                             currentRoad.AddConnection(DirectionMask.UP);
 
                         // Lef
-                        if (down != null && (down.Content is Road || down.Content is City))
+                        if (down != null && (down.Content is Road /*|| down.Content is City*/)
+                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.UP || up.Difference is null || up.Direction is null)) ||
+                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.DOWN))))
                             currentRoad.AddConnection(DirectionMask.DOWN);
 
                         // Bal
-                        if (left != null && (left.Content is Road || left.Content is City))
+                        if (left != null && (left.Content is Road /*|| left.Content is City */)
+                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.RIGHT || up.Difference is null || up.Direction is null)) ||
+                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.LEFT))))
                             currentRoad.AddConnection(DirectionMask.LEFT);
 
                         // Jobb
-                        if (right != null && (right.Content is Road || right.Content is City))
+                        if (right != null && (right.Content is Road /*|| right.Content is City */)
+                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.RIGHT || up.Difference is null || up.Direction is null)) ||
+                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.LEFT))))
                             currentRoad.AddConnection(DirectionMask.RIGHT);
                     }
                 }
