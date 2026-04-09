@@ -13,7 +13,8 @@ namespace TTC_MAIN.ViewModels
     {
         private readonly Field _field;
         private const int CellSize = 40; // px
-        public Bitmap CellImage => GetImageForField();
+        public Bitmap BaseImage  => GetBaseImage();
+        public Bitmap? OverlayImage => GetOverlayImage();
 
         public FieldViewModel(Field field)
         {
@@ -45,58 +46,52 @@ namespace TTC_MAIN.ViewModels
         }
 
         // Képválasztó logika
-        private Bitmap GetImageForField()
+        private Bitmap GetBaseImage()
+        {
+            if (_field.Direction.HasValue && _field.Difference.HasValue)
+            {
+                string dirFolder = _field.Direction.Value.ToString().ToLower();
+                int topHeight = _field.Height + _field.Difference.Value;
+
+                return GetCachedImage($"Assets/Map/grass/slope/{dirFolder}/Slope_{_field.Height}_{topHeight}.png");
+            }
+
+            return GetCachedImage($"Assets/Map/grass/flat/flat{_field.Height}.png");
+        }
+
+        private Bitmap? GetOverlayImage()
         {
             if (_field.Content == null)
-            {
-                if (_field.Direction.HasValue) // lejtős
-                {
-                    string dirFolder = _field.Direction.Value.ToString().ToLower();
-
-                    int topHeight = _field.Height + (_field.Difference ?? 1);
-
-                    return GetCachedImage($"Assets/Map/grass/slope/{dirFolder}/Slope_{_field.Height}_{topHeight}.png");
-                }
-                else // vízszintes 
-                {
-                    return GetCachedImage($"Assets/Map/grass/flat/flat{_field.Height}.png");
-                }
-            }
+                return null;
 
             if (_field.Content is City city)
             {
-                if (city.CityFieldType == CityField.Empty)
-                    return GetCachedImage("Assets/Map/city/Empty.png");
-
-                if (city.CityFieldType == CityField.House)
-                    return GetCachedImage("Assets/Map/city/House.png");
-
-                if (city.CityFieldType == CityField.Pond)
-                    return GetCachedImage("Assets/Map/city/Pond.png");
+                return city.CityFieldType switch
+                {
+                    CityField.Empty => GetCachedImage("Assets/Map/city/Empty.png"),
+                    CityField.House => GetCachedImage("Assets/Map/city/House.png"),
+                    CityField.Pond => GetCachedImage("Assets/Map/city/Pond.png"),
+                    _ => null
+                };
             }
 
             if (_field.Content is Factory factory)
             {
-                if (factory.Type == FactoryType.Forestry)
-                    return GetCachedImage("Assets/Map/factory/forestry_v2.png");
-
-                if (factory.Type == FactoryType.Iron)
-                    return GetCachedImage("Assets/Map/factory/iron_factory.png");
-
-                if (factory.Type == FactoryType.Mine)
-                    return GetCachedImage("Assets/Map/factory/mine.png");
-
-                if (factory.Type == FactoryType.Paper)
-                    return GetCachedImage("Assets/Map/factory/paper_factory.png");
-
-                if (factory.Type == FactoryType.Steel)
-                    return GetCachedImage("Assets/Map/factory/steel_factory.png");
+                return factory.Type switch
+                {
+                    FactoryType.Forestry => GetCachedImage("Assets/Map/factory/forestry_v2.png"),
+                    FactoryType.Iron => GetCachedImage("Assets/Map/factory/iron_factory.png"),
+                    FactoryType.Mine => GetCachedImage("Assets/Map/factory/mine.png"),
+                    FactoryType.Paper => GetCachedImage("Assets/Map/factory/paper_factory.png"),
+                    FactoryType.Steel => GetCachedImage("Assets/Map/factory/steel_factory.png"),
+                    _ => null
+                };
             }
 
             // Út | DirectionMask
             if (_field.Content is Road road)
             {
-                // Connections enum alapján 
+                // Connections enum alapján
                 return road.Connections switch
                 {
                     // Egyenesek
@@ -125,29 +120,21 @@ namespace TTC_MAIN.ViewModels
                     DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Dead_End_Right.png"),
 
                     // Alapértelmezett (Ha valamiért nincs bekötve sehova, pl építés alatt)?
-                    _ => GetCachedImage("Assets/Map/roads/Road_Dot.png")
-                };
+                   _ => GetCachedImage("Assets/Map/roads/Road_Dot.png") };
             }
 
-            if(_field.Content is Forest forest)
+            if (_field.Content is Forest forest)
             {
-                if(forest.TreeCount == 1)
-                    return GetCachedImage("Assets/Map/forest/forest_1.png");
-                if (forest.TreeCount == 2)
-                    return GetCachedImage("Assets/Map/forest/forest_2.png");
-                if (forest.TreeCount == 3)
-                    return GetCachedImage("Assets/Map/forest/forest_3.png");
-                if (forest.TreeCount == 4)
-                    return GetCachedImage("Assets/Map/forest/forest_4.png");
+                return GetCachedImage($"Assets/Map/forest/forest_{forest.TreeCount}.png");
             }
 
-            // Biztonsági tartalék, ha valami ismeretlen dolog lenne a mezőn
-            return GetCachedImage("Assets/Map/flat/flat1.png");
+            return null;
         }
-
+        
         public void UpdateImage()
         {
-            OnPropertyChanged(nameof(CellImage));
+            OnPropertyChanged(nameof(BaseImage));
+            OnPropertyChanged(nameof(OverlayImage));
         }
     }
 }
