@@ -55,7 +55,6 @@ namespace TTC
             }
             catch (Exception ex)
             {
-                // TODO: Ezt a UI rétegben majd elkapni és kiírni a játékosnak.
                 System.Diagnostics.Debug.WriteLine($"Hiba a térkép betöltésekor: {ex.Message}");
                 throw new Exception($"Nem sikerült betölteni a pályát: {filename}");
             }
@@ -64,59 +63,61 @@ namespace TTC
                 throw new Exception("A kiválasztott fájl üres!");
 
             int height = lines.Length;
-            int width = lines[0].Length;
+            int width = lines[0].Split(';').Length;
 
             Map newMap = new Map();
             newMap.GenerateMap(width, height);
 
             for (int y = 0; y < height; y++)
             {
-                string currentRow = lines[y];
+                string[] cells = lines[y].Split(';');
 
-                if (currentRow.Length != width)
-                    throw new Exception($"Hiba a térképfájlban: A(z) {y}. sor hossza nem egyezik meg az első sorral!");
+                if (cells.Length != width)
+                    throw new Exception($"Hiba a térképfájlban: a(z) {y}. sor cellaszáma nem egyezik!");
 
                 for (int x = 0; x < width; x++)
                 {
-                    char cellType = currentRow[x];
+                    string cell = cells[x].Trim();
 
-                    Field currentField = new Field(x, y);
+                    if (cell.Length < 2)
+                        throw new Exception($"Hibás cella X:{x}, Y:{y}");
 
-                    switch (cellType)
+                    // Magasság
+                    if (!int.TryParse(cell[0].ToString(), out int baseHeight) || baseHeight < 1 || baseHeight > 8)
+                        throw new Exception($"Érvénytelen magasság X:{x}, Y:{y}");
+
+                    Field currentField = new Field(x, y, baseHeight);
+
+                    // Típus
+                    switch (cell[1])
                     {
-                        case '.':
-                            // Üres mező, content marad null.
+                        case 'M':
                             break;
 
                         case 'R':
-                            // Út
                             Road road = new Road();
                             currentField.Content = road;
-                            // Itt később be lehet kötni a DirectionMask generálást is (?)
                             break;
 
                         case 'C':
-                            // Város
                             City city = new City();
                             currentField.Content = city;
                             newMap.Cities.Add(city);
                             break;
 
                         case 'F':
-                            // Gyár
                             Factory factory = new Factory();
                             currentField.Content = factory;
                             newMap.Industries.Add(factory);
                             break;
 
                         case 'T':
-                            // Erdő
                             Forest forest = new Forest(new Random().Next(1, 5));
                             currentField.Content = forest;
                             break;
 
                         default:
-                            System.Diagnostics.Debug.WriteLine($"Figyelmeztetés: Ismeretlen karakter a térképen: '{cellType}' az X:{x}, Y:{y} pozíción.");
+                            System.Diagnostics.Debug.WriteLine($"Ismeretlen típus: '{cell[1]}' X:{x}, Y:{y}");
                             break;
                     }
 
@@ -124,9 +125,67 @@ namespace TTC
                 }
             }
 
+            // slope számítás height alapján
+            CalculateSlopes(newMap);
+
             UpdateRoadConnections(newMap);
 
             return newMap;
+        }
+
+        private void CalculateSlopes(Map map)
+        {
+            int width = map.Fields.GetLength(0);
+            int height = map.Fields.GetLength(1);
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    Field current = map.Fields[x, y];
+
+                    if (current == null)
+                        continue;
+
+                    // reset
+                    current.Direction = null;
+                    current.Difference = null;
+
+                    int bestDiff = 0;
+                    Directions? bestDir = null;
+
+                    // négy szomszéd vizsgálata
+                    var neighbors = new (int nx, int ny, Directions dir)[]
+                    {
+                        (x, y - 1, Directions.UP),
+                        (x, y + 1, Directions.DOWN),
+                        (x - 1, y, Directions.LEFT),
+                        (x + 1, y, Directions.RIGHT)
+                    };
+
+                    foreach (var (nx, ny, dir) in neighbors)
+                    {
+                        if (nx < 0 || ny < 0 || nx >= width || ny >= height)
+                            continue;
+
+                        Field neighbor = map.Fields[nx, ny];
+                        int diff = neighbor.Height - current.Height;
+
+                        // csak felfelé érdekes
+                        if (diff > bestDiff && diff <= 2)
+                        {
+                            bestDiff = diff;
+                            bestDir = dir;
+                        }
+                    }
+
+                    if (bestDir.HasValue)
+                    {
+                        current.Direction = bestDir;
+                        current.Difference = bestDiff;
+                    }
+                }
+            }
         }
 
         // Út irányainak kiszámolása a DirectionMask-kal
@@ -148,31 +207,80 @@ namespace TTC
                         Field? right = map.GetField(x + 1, y);
 
                         // Fel
-                        if (up != null && (up.Content is Road /*|| up.Content is City*/)
-                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.DOWN || up.Difference is null || up.Direction is null)) ||
-                            (up.Height == currentField.Height-1 && (up.Difference == 1 && up.Direction == Directions.UP))))
+                        if (IsValidRoadConnection(currentField, up, Directions.UP))
                             currentRoad.AddConnection(DirectionMask.UP);
 
-                        // Lef
-                        if (down != null && (down.Content is Road /*|| down.Content is City*/)
-                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.UP || up.Difference is null || up.Direction is null)) ||
-                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.DOWN))))
+                        // Le
+                        if (IsValidRoadConnection(currentField, down, Directions.DOWN))
                             currentRoad.AddConnection(DirectionMask.DOWN);
 
                         // Bal
-                        if (left != null && (left.Content is Road /*|| left.Content is City */)
-                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.RIGHT || up.Difference is null || up.Direction is null)) ||
-                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.LEFT))))
+                        if (IsValidRoadConnection(currentField, left, Directions.LEFT))
                             currentRoad.AddConnection(DirectionMask.LEFT);
 
                         // Jobb
-                        if (right != null && (right.Content is Road /*|| right.Content is City */)
-                            && ((up.Height == currentField.Height && (up.Difference == 0 || up.Direction == Directions.RIGHT || up.Difference is null || up.Direction is null)) ||
-                            (up.Height == currentField.Height - 1 && (up.Difference == 1 && up.Direction == Directions.LEFT))))
+                        if (IsValidRoadConnection(currentField, right, Directions.RIGHT))
                             currentRoad.AddConnection(DirectionMask.RIGHT);
                     }
                 }
             }
+        }
+
+        private bool IsValidRoadConnection(Field current, Field? neighbour, Directions dirToNeighbour)
+        {
+            if (neighbour == null) return false;
+
+            if (neighbour.Content is City || neighbour.Content is Factory)
+            {
+                // csak a current mezőt nézzük
+                return IsDirectionAllowed(current, dirToNeighbour);
+            }
+
+            if (neighbour.Content is not Road)
+                return false;
+
+            int heightDiff = neighbour.Height - current.Height;
+
+            // =========================
+            // AZONOS MAGASSÁG
+            // =========================
+            if (heightDiff == 0)
+            {
+                return IsDirectionAllowed(current, dirToNeighbour) &&
+                       IsDirectionAllowed(neighbour, GetOppositeDirection(dirToNeighbour));
+            }
+
+            // =========================
+            // LEJTŐ (diff = 1)
+            // =========================
+            if (Math.Abs(heightDiff) == 1)
+            {
+                return IsDirectionAllowed(current, dirToNeighbour) &&
+                       IsDirectionAllowed(neighbour, GetOppositeDirection(dirToNeighbour));
+            }
+
+            return false;
+        }
+
+        private bool IsDirectionAllowed(Field field, Directions dir)
+        {
+            if (field.Direction == null)
+                return true;
+
+            return dir == field.Direction ||
+                   dir == GetOppositeDirection(field.Direction.Value);
+        }
+
+        private Directions GetOppositeDirection(Directions dir)
+        {
+            return dir switch
+            {
+                Directions.UP => Directions.DOWN,
+                Directions.DOWN => Directions.UP,
+                Directions.RIGHT => Directions.LEFT,
+                Directions.LEFT => Directions.RIGHT,
+                _ => dir
+            };
         }
 
         public void BuildRoadAt(int x, int y)
