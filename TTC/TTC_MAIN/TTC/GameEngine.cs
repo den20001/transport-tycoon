@@ -25,9 +25,9 @@ namespace TTC
         private double _forestUpdateTimer = 0;
 
         public Map GameMap { get; private set; }
-        public List<Vehicle> Vehicles { get; private set; }
         public EconomyManager Economy { get; private set; }
         public double InGameHours { get; private set; } = 0.0;
+        public Garage PlayerVehicles { get; private set; }
 
         public event EventHandler<double>? GameAdvanced;
         public event EventHandler<Field>? ForestGrew;
@@ -38,7 +38,7 @@ namespace TTC
             Economy.OnBankrupt += HandleBankruptcy;
 
             GameMap = MapGenerator(filename)!;
-            Vehicles = new List<Vehicle>();
+            PlayerVehicles = new Garage();
 
             // ~60 FPS -> 16ms
             _stopwatch = new Stopwatch();
@@ -361,10 +361,14 @@ namespace TTC
             foreach(var city in GameMap.Cities) city.Update(deltaTime);
 
             // Járművek mozgatása
-            foreach(var vehicle in Vehicles) vehicle.Move(deltaTime);
+            foreach (var vehicle in PlayerVehicles.OwnedVehicles)
+            {
+                vehicle.Move(deltaTime);
+            }
 
-            // Economy (időszakos levonás)
+            // Economy (időszakos levonás) és jármű költségek
             Economy.Tick(deltaTime);
+            PlayerVehicles.PayMaintenance(deltaTime, Economy);
 
             // 1 mp (1x sebességen) 10 játékbeli perc
             InGameHours += deltaTime * (10.0 / 60.0);
