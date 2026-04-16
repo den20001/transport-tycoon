@@ -18,10 +18,9 @@ namespace TTC
             Connections = initialConnections;
         }
         //adattagok, amik segitenek eldönteni, hogy hajthat-e autó erre a mezőre
-        private bool passable_1;//kereszteződés és visszafordító esetén csak ezt használjunk, egyébként a Directions-ben és DirectionMask-ban és GetAvailableDirections()-ben hamarabb álló (Up, Down, Left, Right)
+        private bool passable_1 = true;//kereszteződés és visszafordító esetén csak ezt használjunk, egyébként a Directions-ben és DirectionMask-ban és GetAvailableDirections()-ben hamarabb álló (Up, Down, Left, Right)
         //irányhoz tartozó sáv. Tehát ha függőlegesen megy az út pl, akkor ez az Up Direction-höz tartozó sávhoz tartozó adatot tárolja.
-        private bool passable_2;//2. sáv ha van. Ha nem kétirányú az út, az értéke nem számít.
-
+        private bool passable_2 = true;//2. sáv ha van. Ha nem kétirányú az út, az értéke nem számít.
         public override bool IsPassable(Directions d)
         {
             List<Directions> a = GetAvailableDirections();
@@ -62,7 +61,20 @@ namespace TTC
                 passable_1 = p;
             }
         }
-
+        //megállók
+        private bool isStop = false;
+        public bool IsStop
+        {
+            get { return isStop; }
+            set
+            {
+                if (GetAvailableDirections().Count == 2 && GameEngine.GetOppositeDirection(GetAvailableDirections()[0]) == GetAvailableDirections()[1])
+                    //csak egyenes útra lehet lehelyezni és felvenni onnan.
+                {
+                    isStop = value;
+                }
+            }
+        }
         public bool HasConnection(DirectionMask dir)
         {
             return (Connections & dir) != 0;

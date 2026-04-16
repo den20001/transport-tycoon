@@ -91,36 +91,50 @@ namespace TTC_MAIN.ViewModels
             // Út | DirectionMask
             if (_field.Content is Road road)
             {
-                // Connections enum alapján
-                return road.Connections switch
+                if (!road.IsStop)
                 {
-                    // Egyenesek
-                    DirectionMask.UP | DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Road_Up_Down.png"),
-                    DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Left_Right.png"),
+                    // Connections enum alapján
+                    return road.Connections switch
+                    {
+                        // Egyenesek
+                        DirectionMask.UP | DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Road_Up_Down.png"),
+                        DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Left_Right.png"),
 
-                    // Kanyarok
-                    DirectionMask.UP | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Road_Up_Left.png"),
-                    DirectionMask.UP | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Up_Right.png"),
-                    DirectionMask.DOWN | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Road_Down_Left.png"),
-                    DirectionMask.DOWN | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Down_Right.png"),
+                        // Kanyarok
+                        DirectionMask.UP | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Road_Up_Left.png"),
+                        DirectionMask.UP | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Up_Right.png"),
+                        DirectionMask.DOWN | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Road_Down_Left.png"),
+                        DirectionMask.DOWN | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Down_Right.png"),
 
-                    // T-elágazások
-                    DirectionMask.LEFT | DirectionMask.RIGHT | DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/T_Junction_Down.png"),
-                    DirectionMask.LEFT | DirectionMask.RIGHT | DirectionMask.UP => GetCachedImage("Assets/Map/roads/T_Junction_Up.png"),
-                    DirectionMask.UP | DirectionMask.DOWN | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/T_Junction_Left.png"),
-                    DirectionMask.UP | DirectionMask.DOWN | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/T_Junction_Right.png"),
+                        // T-elágazások
+                        DirectionMask.LEFT | DirectionMask.RIGHT | DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/T_Junction_Down.png"),
+                        DirectionMask.LEFT | DirectionMask.RIGHT | DirectionMask.UP => GetCachedImage("Assets/Map/roads/T_Junction_Up.png"),
+                        DirectionMask.UP | DirectionMask.DOWN | DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/T_Junction_Left.png"),
+                        DirectionMask.UP | DirectionMask.DOWN | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/T_Junction_Right.png"),
 
-                    // Kereszteződés
-                    DirectionMask.UP | DirectionMask.DOWN | DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Junction.png"),
+                        // Kereszteződés
+                        DirectionMask.UP | DirectionMask.DOWN | DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Junction.png"),
 
-                    // Zsákutcák ?
-                    DirectionMask.UP => GetCachedImage("Assets/Map/roads/Dead_End_Up.png"),
-                    DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Dead_End_Down.png"),
-                    DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Dead_End_Left.png"),
-                    DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Dead_End_Right.png"),
+                        // Zsákutcák ?
+                        DirectionMask.UP => GetCachedImage("Assets/Map/roads/Dead_End_Up.png"),
+                        DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Dead_End_Down.png"),
+                        DirectionMask.LEFT => GetCachedImage("Assets/Map/roads/Dead_End_Left.png"),
+                        DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Dead_End_Right.png"),
 
-                    // Alapértelmezett (Ha valamiért nincs bekötve sehova, pl építés alatt)?
-                   _ => GetCachedImage("Assets/Map/roads/Road_Dot.png") };
+                        // Alapértelmezett (Ha valamiért nincs bekötve sehova, pl építés alatt)?
+                        _ => GetCachedImage("Assets/Map/roads/Road_Dot.png")
+                    };
+                }
+                else
+                {
+                    return road.Connections switch
+                    {
+                        // Egyenesek
+                        DirectionMask.UP | DirectionMask.DOWN => GetCachedImage("Assets/Map/roads/Road_Stop_Y.png"),
+                        DirectionMask.LEFT | DirectionMask.RIGHT => GetCachedImage("Assets/Map/roads/Road_Stop_X.png"),
+                        _ => GetCachedImage("Assets/Map/roads/Road_Dot.png")
+                    };
+                }
             }
 
             if (_field.Content is Forest forest)

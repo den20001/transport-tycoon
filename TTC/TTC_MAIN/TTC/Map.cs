@@ -71,17 +71,6 @@ namespace TTC
             return neighbours;
         }
 
-        private Directions Opposite(Directions dir)
-        {
-            return dir switch
-            {
-                Directions.UP => Directions.DOWN,
-                Directions.DOWN => Directions.UP,
-                Directions.LEFT => Directions.RIGHT,
-                Directions.RIGHT => Directions.LEFT,
-                _ => throw new Exception("Invalid direction")
-            };
-        }
         public List<Field> FindRoute(Field start, Field end, Directions startDirection)
         {
             var queue = new Queue<(Field field, Directions dir)>();
@@ -106,7 +95,7 @@ namespace TTC
                 var directions = road.GetAvailableDirections();
 
                 // Ne forduljunk vissza
-                var opposite = Opposite(dir);
+                var opposite = GameEngine.GetOppositeDirection(dir);
                 var validDirections = directions
                     .Where(d => d != opposite)
                     .ToList();

@@ -123,7 +123,9 @@
             <Button Classes="toolbtn" Classes.active="{Binding IsRoadToolActive}" 
                     Content="Útépítés" Command="{Binding SelectToolCommand}" CommandParameter="Road" 
                     BorderThickness="1" Padding="15,5" FontSize="14"/>
-            
+			  <Button Classes="toolbtn" Classes.active="{Binding IsStopToolActive}"
+					  Content="Megálló lehelyezése" Command="{Binding SelectToolCommand}" CommandParameter="Stop"
+					  BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Terraformálás" BorderThickness="1" Padding="15,5" FontSize="14"/>

@@ -197,7 +197,7 @@ namespace TTC
                 {
                     Field currentField = map.Fields[x, y];
 
-                    if (currentField != null && currentField.Content is Road currentRoad)
+                    if (currentField != null && currentField.Content is Road currentRoad && !currentRoad.IsStop)
                     {
                         currentRoad.ResetConnections();
 
@@ -246,6 +246,10 @@ namespace TTC
             // =========================
             if (heightDiff == 0)
             {
+                if (neighbour.Content is Road r && r.IsStop)
+                {
+                    return r.GetAvailableDirections().Contains(dirToNeighbour) || r.GetAvailableDirections().Contains(GetOppositeDirection(dirToNeighbour));
+                }
                 return IsDirectionAllowed(current, dirToNeighbour) &&
                        IsDirectionAllowed(neighbour, GetOppositeDirection(dirToNeighbour));
             }
@@ -266,12 +270,12 @@ namespace TTC
         {
             if (field.Direction == null)
                 return true;
-
+            
             return dir == field.Direction ||
                    dir == GetOppositeDirection(field.Direction.Value);
         }
 
-        private Directions GetOppositeDirection(Directions dir)
+        public static Directions GetOppositeDirection(Directions dir)
         {
             return dir switch
             {
@@ -314,6 +318,15 @@ namespace TTC
         public void DeleteRoadAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
+            if (targetField.Content is Road r && r.IsStop) {
+                DeleteStopAt(x, y);
+                return;
+            }
+            //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
+            if (x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
+            if (y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
+            if (x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
+            if (y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
 
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
@@ -333,13 +346,27 @@ namespace TTC
                     return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
                 }
             }
-
-                    if (targetField != null && targetField.Content is Road)
+            if (targetField != null && targetField.Content is Road)
             {
                 targetField.Content = null;
 
                 UpdateRoadConnections(GameMap);
                 UpdateVehicleRoutes();
+            }
+        }
+        public void BuildStopAt(int x, int y){
+            Field? targetField = GameMap.GetField(x, y);
+            if (targetField.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
+            {
+                r.IsStop = true;
+            }
+        }
+        public void DeleteStopAt(int x, int y)
+        {
+            Field? targetField = GameMap.GetField(x, y);
+            if (targetField.Content is Road r && r.IsStop)
+            {
+                r.IsStop = false;
             }
         }
         private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
@@ -358,7 +385,7 @@ namespace TTC
                 v.NextStop++; 
                 if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
             }
-            List<Field> newRoute = null;
+            List<Field>? newRoute = null;
             while (v.Stops[v.NextStop] != v.logicPos)
             {
                 newRoute = GameMap.FindRoute(v.logicPos, v.Stops[v.NextStop], v.LogicHeading);

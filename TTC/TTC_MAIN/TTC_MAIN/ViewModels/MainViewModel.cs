@@ -12,6 +12,7 @@ public enum ToolMode
 {
     None,
     BuildRoad,
+    BuildStop,
     Bulldozer
 }
 
@@ -23,6 +24,7 @@ public partial class MainViewModel : ViewModelBase
     private const int CellSize = 40; // px
 
     public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
+    public bool IsStopToolActive => ActiveTool == ToolMode.BuildStop;
     public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
 
     public bool IsPauseActive => _engine.CurrentSpeed == GameSpeed.Pause;
@@ -93,9 +95,12 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SelectTool(string toolName)
     {
-        if (toolName == "Road") ActiveTool = ToolMode.BuildRoad;
-        else if (toolName == "Bulldozer") ActiveTool = ToolMode.Bulldozer;
-        else ActiveTool = ToolMode.None;
+        switch (toolName){
+            case "Road": ActiveTool = ToolMode.BuildRoad; break;
+            case "Stop": ActiveTool = ToolMode.BuildStop; break;
+            case "Bulldozer": ActiveTool = ToolMode.Bulldozer; break;
+            default: ActiveTool = ToolMode.None; break;
+        }
     }
 
     [RelayCommand]
@@ -106,6 +111,10 @@ public partial class MainViewModel : ViewModelBase
         if (ActiveTool == ToolMode.BuildRoad)
         {
             _engine.BuildRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
+        if (ActiveTool == ToolMode.BuildStop)
+        {
+            _engine.BuildStopAt(clickedField.LogicalX, clickedField.LogicalY);
         }
         else if (ActiveTool == ToolMode.Bulldozer)
         {
@@ -153,6 +162,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnActiveToolChanged(ToolMode value)
     {
         OnPropertyChanged(nameof(IsRoadToolActive));
+        OnPropertyChanged(nameof(IsStopToolActive));
         OnPropertyChanged(nameof(IsBulldozerToolActive));
     }
 }
