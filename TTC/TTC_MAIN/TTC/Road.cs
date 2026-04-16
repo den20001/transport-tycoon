@@ -17,8 +17,51 @@ namespace TTC
         {
             Connections = initialConnections;
         }
+        //adattagok, amik segitenek eldönteni, hogy hajthat-e autó erre a mezőre
+        private bool passable_1;//kereszteződés és visszafordító esetén csak ezt használjunk, egyébként a Directions-ben és DirectionMask-ban és GetAvailableDirections()-ben hamarabb álló (Up, Down, Left, Right)
+        //irányhoz tartozó sáv. Tehát ha függőlegesen megy az út pl, akkor ez az Up Direction-höz tartozó sávhoz tartozó adatot tárolja.
+        private bool passable_2;//2. sáv ha van. Ha nem kétirányú az út, az értéke nem számít.
 
-        public override bool IsPassable() => true;
+        public override bool IsPassable(Directions d)
+        {
+            List<Directions> a = GetAvailableDirections();
+            if (a.Count != 2)
+            {
+                return passable_1;
+            }
+            else
+            {
+                if (d == a[0]) return passable_1;
+                else if (d == a[1])return passable_2;
+                else return false;
+            }
+        }
+        public void SetPassable(Directions d, bool p) //privát passable adattagok beállítása
+        {
+            List<Directions> a = GetAvailableDirections();
+            if (a.Count == 2)
+            {
+                if (d == a[0]) passable_1 = p;
+                else if (d == a[1]) passable_2 = p;
+                else return;
+            }
+            else
+            {
+                SetPassable(p);
+            }
+        }
+        public void SetPassable(bool p) //kereszteződésben nem kell irány
+        {
+            List<Directions> a = GetAvailableDirections();
+            if (a.Count == 2)
+            {
+                return;
+            }
+            else
+            {
+                passable_1 = p;
+            }
+        }
 
         public bool HasConnection(DirectionMask dir)
         {

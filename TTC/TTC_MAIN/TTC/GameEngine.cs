@@ -230,11 +230,11 @@ namespace TTC
         {
             if (neighbour == null) return false;
 
-            if (neighbour.Content is City || neighbour.Content is Factory)
+            /*if (neighbour.Content is City || neighbour.Content is Factory)
             {
                 // csak a current mezőt nézzük
                 return IsDirectionAllowed(current, dirToNeighbour);
-            }
+            }*/
 
             if (neighbour.Content is not Road)
                 return false;
@@ -315,7 +315,7 @@ namespace TTC
         {
             Field? targetField = GameMap.GetField(x, y);
 
-            foreach (var v in Vehicles)
+            foreach (var v in PlayerVehicles.OwnedVehicles)
             {
                 if (v.Stops.Contains(targetField))
                 {
@@ -344,7 +344,7 @@ namespace TTC
         }
         private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
         {
-            foreach(var v in Vehicles) //TODO: ezt át kell írni ActiveVehicles-re, amikor az aktív/inaktív járművek implementálva lesznek.
+            foreach(var v in PlayerVehicles.OwnedVehicles) //TODO: ezt át kell írni ActiveVehicles-re, amikor az aktív/inaktív járművek implementálva lesznek.
             {
                 if (v.Stops.Count > 0) UpdateVehicleRoutes(v);
             }

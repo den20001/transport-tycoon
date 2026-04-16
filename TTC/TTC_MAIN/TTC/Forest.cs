@@ -39,6 +39,6 @@ namespace TTC
             return visualChanged;
         }
 
-        public override bool IsPassable() => false;
+        public override bool IsPassable(Directions d) => false;
     }
 }

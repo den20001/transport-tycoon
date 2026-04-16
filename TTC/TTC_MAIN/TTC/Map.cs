@@ -105,13 +105,13 @@ namespace TTC
 
                 var directions = road.GetAvailableDirections();
 
-                // Remove reverse direction
+                // Ne forduljunk vissza
                 var opposite = Opposite(dir);
                 var validDirections = directions
                     .Where(d => d != opposite)
                     .ToList();
 
-                // If no other option → allow turning back
+                // Ha egyik irányba sem tudunk továbbhaladni, forduljunk vissza
                 if (validDirections.Count == 0)
                 {
                     validDirections = directions.ToList();
@@ -147,7 +147,7 @@ namespace TTC
                 }
             }
 
-            return null; // no path
+            return null; // nem található útvonal, adjunk vissza null-t
         }
         private List<Field> ReconstructPath(Dictionary<(Field, Directions), (Field, Directions)> parent,(Field field, Directions dir) endState)
         {

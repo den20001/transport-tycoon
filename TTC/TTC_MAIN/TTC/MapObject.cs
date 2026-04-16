@@ -10,6 +10,6 @@ namespace TTC
     {
         public Field Field { get; set; } = null!;
 
-        public abstract bool IsPassable();
+        public abstract bool IsPassable(Directions d);
     }
 }

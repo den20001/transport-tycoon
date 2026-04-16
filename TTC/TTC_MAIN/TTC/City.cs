@@ -20,7 +20,7 @@ namespace TTC
             CityFieldType = type;
         }
 
-        public override bool IsPassable() => false;
+        public override bool IsPassable(Directions d) => false;
 
         public void Update(double deltaTime)
         {
