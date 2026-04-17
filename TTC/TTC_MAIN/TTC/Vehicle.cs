@@ -43,8 +43,8 @@ namespace TTC
         private bool isStopped;
 
         //Útvonal információk
-        public List<Field> Route { get; set; }
-        public List<Field> Stops { get; set; }
+        public List<Field> Route { get; set; } = new List<Field>();
+        public List<Field> Stops { get; set; } = new List<Field>();
         public int NextStop { get; set; } //index in Stops
 
         public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
@@ -54,6 +54,17 @@ namespace TTC
             this.Capacity = Capacity;
             this.MaintenanceCost = MaintenanceCost;
             this.MaintenanceInterval = MaintenanceInterval;
+        }
+
+        public void SpawnAt(Field startField)
+        {
+            logicPos = startField;
+            X = startField.GetX();
+            Y = startField.GetY();
+            VisualX = X;
+            VisualY = Y;
+
+            isStopped = false;
         }
 
         public virtual void Move(double deltaTime)
