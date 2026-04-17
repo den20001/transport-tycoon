@@ -127,9 +127,9 @@
 					  Content="Megálló lehelyezése" Command="{Binding SelectToolCommand}" CommandParameter="Stop"
 					  BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Content="Garázs" Command="{Binding ToggleGarageCommand}" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Terraformálás" BorderThickness="1" Padding="15,5" FontSize="14"/>
-            
             <Button Classes="bulldozerbtn" Classes.active="{Binding IsBulldozerToolActive}" 
                     Command="{Binding SelectToolCommand}" CommandParameter="Bulldozer" 
                     BorderThickness="1" Padding="15,5" Margin="15,0,0,0" FontSize="14">
@@ -150,8 +150,8 @@
             <ColumnDefinition Width="2*" />
           </Grid.ColumnDefinitions>
 
-          <Button Grid.Column="0" Content="Home" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
-                  Background="Transparent" Foreground="White" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="15"/>
+          <Button Grid.Column="0" Content="Home" Command="{Binding GoHomeCommand}" HorizontalAlignment="Stretch" 
+                HorizontalContentAlignment="Center" Background="Transparent" Foreground="White" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="15"/>
 
           <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="0,0,1,0" Padding="10,0">
             <StackPanel Orientation="Horizontal">
@@ -193,5 +193,37 @@
       </Border>
       
     </StackPanel>
+
+      <Grid Background="#CC000000" IsVisible="{Binding IsGarageOpen}" Grid.RowSpan="2">
+        <Border Background="#2A2A2A" CornerRadius="10" Width="600" Height="450" 
+                HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+            <Grid RowDefinitions="Auto, *, Auto">
+                
+                <TextBlock Grid.Row="0" Text="Garázs" FontSize="24" FontWeight="Bold" 
+                           Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                
+                <Grid Grid.Row="1" ColumnDefinitions="*, *">
+                    <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,10,0">
+                        <TextBlock Text="Új jármű vásárlása" Foreground="#AAAAAA" FontWeight="Bold"/>
+                        <Button Content="Nyersanyag Kamion 1 ($5,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res1" HorizontalAlignment="Stretch"/>
+                        <Button Content="Nyersanyag Kamion 2 ($6,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res2" HorizontalAlignment="Stretch"/>
+                        <Button Content="Áruszállító Kamion 1 ($4,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod1" HorizontalAlignment="Stretch"/>
+                        <Button Content="Áruszállító Kamion 2 ($5,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod2" HorizontalAlignment="Stretch"/>
+                        <Button Content="KisBusz ($2,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus1" HorizontalAlignment="Stretch"/>
+                        <Button Content="NagyBusz ($10,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus2" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="10" Margin="10,0,0,0">
+                        <TextBlock Text="Saját járművek" Foreground="#AAAAAA" FontWeight="Bold"/>
+                        <ListBox ItemsSource="{Binding FleetDisplay}" Background="#1A1A1A" Foreground="White" Height="250" CornerRadius="5"/>
+                    </StackPanel>
+                </Grid>
+
+                <Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
+                        HorizontalAlignment="Center" Background="#D32F2F" Foreground="White" 
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
+            </Grid>
+        </Border>
+    </Grid>
   </Grid>
 </UserControl>

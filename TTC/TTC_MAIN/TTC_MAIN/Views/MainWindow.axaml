@@ -8,5 +8,20 @@
         x:Class="TTC_MAIN.Views.MainWindow"
         Icon="/Assets/avalonia-logo.ico"
         Title="TTC_MAIN">
-        <views:MainView />
+        
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:MainViewModel">
+            <views:MainView />
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:MainMenuViewModel">
+            <views:MainMenuView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <ContentControl Content="{Binding CurrentView}" />
 </Window>

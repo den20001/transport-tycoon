@@ -21,6 +21,7 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<VehicleViewModel> Vehicles { get; }
     public ObservableCollection<FieldViewModel> MapFields { get; }
     private readonly GameEngine _engine;
+    private readonly MainWindowViewModel _navigator;
     private const int CellSize = 40; // px
 
     public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
@@ -51,12 +52,14 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _regionName = "Silicon Valley";
 
-    public MainViewModel()
+    public MainViewModel(string mapPath, MainWindowViewModel navigator)
     {
+        _navigator = navigator;
+
         Vehicles = new ObservableCollection<VehicleViewModel>();
         MapFields = new ObservableCollection<FieldViewModel>();
 
-        _engine = new GameEngine("Assets/Maps/map1.txt");
+        _engine = new GameEngine(mapPath);
         CurrentBalance = _engine.Economy.Balance;
         _engine.GameAdvanced += Engine_GameAdvanced;
         _engine.ForestGrew += Engine_ForestGrew;
@@ -130,6 +133,68 @@ public partial class MainViewModel : ViewModelBase
         foreach (var fieldVm in fieldsToUpdate)
         {
             fieldVm.UpdateImage();
+        }
+    }
+
+    [RelayCommand]
+    private void GoHome()
+    {
+        _engine.Stop();
+        _navigator.NavigateToMenu();
+    }
+
+    [RelayCommand]
+    private void SaveGame()
+    {
+        // TODO: A GameEngine állapotának kimentése (pl JSON)
+        System.Diagnostics.Debug.WriteLine("Mentés folyamatban...");
+    }
+
+    [ObservableProperty]
+    private bool _isGarageOpen = false;
+
+    public ObservableCollection<string> FleetDisplay { get; } = new ObservableCollection<string>();
+
+
+    [RelayCommand]
+    private void ToggleGarage()
+    {
+        IsGarageOpen = !IsGarageOpen;
+        if (IsGarageOpen)
+        {
+            UpdateFleetDisplay();
+        }
+    }
+
+    [RelayCommand]
+    private void BuyVehicle(string modelName)
+    {
+        // XAML-ből Enum-má a kapott stringet
+        if (Enum.TryParse<VehicleModel>(modelName, out var model))
+        {
+            var newVehicle = _engine.PlayerVehicles.BuyVehicle(model, _engine.Economy);
+
+            if (newVehicle != null)
+            {
+                CurrentBalance = _engine.Economy.Balance;
+                UpdateFleetDisplay();
+
+                // TODO: járművet a  térképre heylezni
+                System.Diagnostics.Debug.WriteLine($"{modelName} megvásárolva!");
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("Nincs elég pénzed a járműre!");
+            }
+        }
+    }
+
+    private void UpdateFleetDisplay()
+    {
+        FleetDisplay.Clear();
+        foreach (var vehicle in _engine.PlayerVehicles.OwnedVehicles)
+        {
+            FleetDisplay.Add($"{vehicle.GetType().Name} (Kapacitás: {vehicle.Capacity})");
         }
     }
 

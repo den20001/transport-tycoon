@@ -1,0 +1,30 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:TTC_MAIN.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="TTC_MAIN.Views.MainMenuView"
+             x:DataType="vm:MainMenuViewModel">
+  <Grid Background="#2A2A2A">
+        
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
+            <TextBlock Text="Főmenü" FontSize="30" HorizontalAlignment="Center" Foreground="White"/>
+            
+            <Button Content="Vissza a Játékba" Command="{Binding StartMap1Command}" 
+                    Width="250" HorizontalContentAlignment="Center"/>
+            
+            <Button Content="Új Játék" Command="{Binding StartMap2Command}" 
+                    Width="250" HorizontalContentAlignment="Center"/>
+            
+            <Separator Height="10"/>
+            
+            <Button Content="Játék Mentése" Command="{Binding $parent[Window].DataContext.CurrentView.SaveGameCommand}" 
+                    Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
+            
+            <Button Content="Játék Betöltése" Command="{Binding LoadGameCommand}" 
+                    Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
+        </StackPanel>
+        
+    </Grid>
+</UserControl>
