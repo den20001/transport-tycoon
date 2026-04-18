@@ -644,7 +644,7 @@ namespace TTC
 
             double cost = CalculateTerraformCost(changes);
 
-            if (!TryPayCost(cost))
+            if (!TryPayCost(cost+100))
             {
                 field.ChangeHeight(-1);
                 return;
@@ -670,7 +670,7 @@ namespace TTC
 
             double cost = CalculateTerraformCost(changes);
 
-            if (!TryPayCost(cost))
+            if (!TryPayCost(cost+100))
             {
                 field.ChangeHeight(+1);
                 return;
