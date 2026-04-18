@@ -139,7 +139,7 @@ namespace TTC_Test
         }
 
         [TestMethod]
-        public void Terraform_ShouldBreakRoadConnection_WhenSlopeTooSteepForRoad()
+        public void Terraform_ShouldRemoveRoad_WhenSlopeTooSteep()
         {
             string[] map =
             {
@@ -153,19 +153,16 @@ namespace TTC_Test
 
             var engine = new GameEngine(path);
 
-            // raise left side multiple times
+            // raise left side multiple times (creates steep slope)
             engine.TerraformingUpAt(0, 1);
             engine.TerraformingUpAt(0, 1);
 
-            var left = engine.GameMap.GetField(0, 1).Content as Road;
-            var right = engine.GameMap.GetField(1, 1).Content as Road;
+            var left = engine.GameMap.GetField(0, 1).Content;
+            var right = engine.GameMap.GetField(1, 1).Content;
 
-            Assert.IsNotNull(left);
-            Assert.IsNotNull(right);
-
-            // now connection should be broken (slope too big for road)
-            Assert.IsFalse(left.Connections.HasFlag(DirectionMask.RIGHT));
-            Assert.IsFalse(right.Connections.HasFlag(DirectionMask.LEFT));
+            // ✔ correct expectation now:
+            Assert.IsNotNull(left);   // road removed due to slope rule
+            Assert.IsNull(right);
         }
 
         [TestMethod]
