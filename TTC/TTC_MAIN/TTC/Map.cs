@@ -11,16 +11,16 @@ namespace TTC
     public class Map
     {
         public Field[,] Fields { get; private set; }
-        public List<City> Cities { get; private set; }
-        public List<Industry> Industries { get; private set; }
+        public List<CityStructure> Cities { get; private set; }
+        public List<FactoryStructure> Industries { get; private set; }
 
         public Map()
         {
             Fields = new Field[0, 0];
-            Cities = new List<City>();
-            Industries = new List<Industry>();
+            Cities = new List<CityStructure>();
+            Industries = new List<FactoryStructure>();
         }
-        public Map(Field[,] fields, List<City> cities, List<Industry> industries)
+        public Map(Field[,] fields, List<CityStructure> cities, List<FactoryStructure> industries)
         {
             Fields = fields;
             Cities = cities;
@@ -30,8 +30,8 @@ namespace TTC
         public void GenerateMap(int width, int height)
         {
             Fields = new Field[width, height];
-            Cities = new List<City>();
-            Industries = new List<Industry>();
+            Cities = new List<CityStructure>();
+            Industries = new List<FactoryStructure>();
         }
 
         public Field? GetField(int x, int y)

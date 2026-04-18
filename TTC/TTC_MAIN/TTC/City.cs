@@ -13,11 +13,28 @@ namespace TTC
         private int Population;
         private int PassengerCount;
 
+        private static Random _rand = new Random();
+
         public CityField CityFieldType { get; private set; }
 
-        public City(CityField type = CityField.House)
+        public City()
         {
-            CityFieldType = type;
+            CityFieldType = GetRandomCityField();
+        }
+        private CityField GetRandomCityField()
+        {
+            int roll = _rand.Next(100); // 0–99
+
+            if (roll < 50 /*30*/)
+                return CityField.House;
+
+            /*if (roll < 60)
+                return CityField.House2;*/ //EHHEZ KELL AZ 2.HÁZ TÍPÚS
+
+            if (roll < 80)
+                return CityField.Empty;
+
+            return CityField.Pond;
         }
 
         public override bool IsPassable(Directions d) => false;

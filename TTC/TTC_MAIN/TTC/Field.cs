@@ -17,7 +17,7 @@ namespace TTC
         //Ezek null adatok lehetnek, ha az adott field nem Slope
         public Directions? Direction;
         public int? Difference;
-        public MapObject? referenceMapObject { get; private set; } //TODO: melyik városhoz/bányához/gyárhoz tartozik a mező
+        public Structure? Structure { get; set; }
 
         public MapObject? Content;
 

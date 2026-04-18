@@ -46,7 +46,7 @@ namespace TTC
             _timer.Elapsed += Timer_Tick;
         }
 
-        private Map MapGenerator(string filename)
+        public Map MapGenerator(string filename)
         {
             string[] lines;
             try
@@ -68,6 +68,9 @@ namespace TTC
             Map newMap = new Map();
             newMap.GenerateMap(width, height);
 
+            // Dictionary a NagyVáros/Factory-knak
+            Dictionary<int, Structure> structures = new();
+
             for (int y = 0; y < height; y++)
             {
                 string[] cells = lines[y].Split(';');
@@ -81,6 +84,17 @@ namespace TTC
 
                     if (cell.Length < 2)
                         throw new Exception($"Hibás cella X:{x}, Y:{y}");
+
+                    //van-e group ID-ja
+                    int? groupId = null;
+
+                    if (cell.Length > 2)
+                    {
+                        if (!int.TryParse(cell.Substring(2), out int id))
+                            throw new Exception($"Hibás ID X:{x}, Y:{y}");
+
+                        groupId = id;
+                    }
 
                     // Magasság
                     if (!int.TryParse(cell[0].ToString(), out int baseHeight) || baseHeight < 1 || baseHeight > 8)
@@ -102,13 +116,11 @@ namespace TTC
                         case 'C':
                             City city = new City();
                             currentField.Content = city;
-                            newMap.Cities.Add(city);
                             break;
 
                         case 'F':
                             Factory factory = new Factory();
                             currentField.Content = factory;
-                            newMap.Industries.Add(factory);
                             break;
 
                         case 'T':
@@ -121,7 +133,49 @@ namespace TTC
                             break;
                     }
 
+                    //Fieldeknek megadni az ID-t
+                    if(groupId != null)
+                    {
+                        int id = groupId.Value;
+
+                        if (!structures.ContainsKey(id))
+                        {
+                            Structure structure;
+
+                            if (currentField.Content is City)
+                            {
+                                structure = new CityStructure { ID = id };
+                            }
+                            else if (currentField.Content is Factory)
+                            {
+                                structure = new FactoryStructure { ID = id };
+                            }
+                            else
+                                continue;
+
+                            structures[id] = structure;
+                        }
+                        structures[id].Tiles.Add(currentField);
+                        currentField.Structure = structures[id];
+                    }
                     newMap.Fields[x, y] = currentField;
+                }
+            }
+
+            //Mapnak megadja a városokat, gyárakat
+            foreach (var structure in structures.Values)
+            {
+                if (!structure.IsValid())
+                {
+                    throw new Exception($"Érvénytelen struktúra ID: {structure.ID}");
+                }
+                if (structure is CityStructure city)
+                {
+                    newMap.Cities.Add(city);
+                }
+                else if (structure is FactoryStructure factory)
+                {
+                    newMap.Industries.Add(factory);
                 }
             }
 
@@ -440,8 +494,8 @@ namespace TTC
 
         public void Tick(double deltaTime)
         {
-            // Városok és Ipar frissítése
-            foreach(var city in GameMap.Cities) city.Update(deltaTime);
+            // Városok és Ipar frissítése ITT EZT ÁT KELL ÍRNI, HOGY MŰKÖDJÖN AZ ÚJ STRUCTURE-REL
+            //foreach(var city in GameMap.Cities) city.Update(deltaTime);
 
             // Járművek mozgatása
             foreach (var vehicle in PlayerVehicles.OwnedVehicles)
