@@ -653,6 +653,7 @@ namespace TTC
             ApplyChanges(changes);
 
             CalculateSlopes(GameMap);
+            RemoveInvalidRoads(GameMap);
             UpdateRoadConnections(GameMap);
             UpdateVehicleRoutes();
         }
@@ -678,6 +679,7 @@ namespace TTC
             ApplyChanges(changes);
 
             CalculateSlopes(GameMap);
+            RemoveInvalidRoads(GameMap);
             UpdateRoadConnections(GameMap);
             UpdateVehicleRoutes();
         }
@@ -771,6 +773,23 @@ namespace TTC
             foreach (var kvp in changes)
             {
                 kvp.Key.ChangeHeight(kvp.Value);
+            }
+        }
+
+        private void RemoveInvalidRoads(Map map)
+        {
+            int width = map.Fields.GetLength(0);
+            int height = map.Fields.GetLength(1);
+
+            foreach(var field in map.Fields)
+            {
+                if (field?.Content is not Road road)
+                    continue;
+
+                if(field.Difference > 1)
+                {
+                    field.Content = null;
+                }
             }
         }
     }
