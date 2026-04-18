@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TTC
 {
-    public enum CityField { Empty, House, Pond }
+    public enum CityField { Empty, House, House2, Pond }
 
     public class City : MapObject
     {
@@ -25,11 +25,11 @@ namespace TTC
         {
             int roll = _rand.Next(100); // 0–99
 
-            if (roll < 50 /*30*/)
+            if (roll < 30)
                 return CityField.House;
 
-            /*if (roll < 60)
-                return CityField.House2;*/ //EHHEZ KELL AZ 2.HÁZ TÍPÚS
+            if (roll < 60)
+                return CityField.House2; //EHHEZ KELL AZ 2.HÁZ TÍPÚS
 
             if (roll < 80)
                 return CityField.Empty;

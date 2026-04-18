@@ -350,7 +350,7 @@ namespace TTC
         {
             Field? targetField = GameMap.GetField(x, y);
 
-            if (targetField != null)
+            if (targetField != null && (targetField.Difference < 2 || targetField.Difference is null))
             {
                 if(targetField.Content == null)
                 {

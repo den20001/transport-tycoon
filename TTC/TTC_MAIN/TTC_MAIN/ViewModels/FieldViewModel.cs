@@ -48,6 +48,10 @@ namespace TTC_MAIN.ViewModels
         // Képválasztó logika
         private Bitmap GetBaseImage()
         {
+            if (_field.Content is Road && _field.Structure is not null)
+            {
+                return GetCachedImage("Assets/Map/city/Empty.png");
+            }
             if (_field.Direction.HasValue && _field.Difference.HasValue)
             {
                 string dirFolder = _field.Direction.Value.ToString().ToLower();
@@ -70,6 +74,7 @@ namespace TTC_MAIN.ViewModels
                 {
                     CityField.Empty => GetCachedImage("Assets/Map/city/Empty.png"),
                     CityField.House => GetCachedImage("Assets/Map/city/House.png"),
+                    CityField.House2 => GetCachedImage("Assets/Map/city/House2.png"),
                     CityField.Pond => GetCachedImage("Assets/Map/city/Pond.png"),
                     _ => null
                 };
