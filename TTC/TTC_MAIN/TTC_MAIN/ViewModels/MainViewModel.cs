@@ -1,9 +1,10 @@
-﻿using Avalonia.Threading;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Input;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using TTC;
 
 namespace TTC_MAIN.ViewModels;
@@ -13,7 +14,15 @@ public enum ToolMode
     None,
     BuildRoad,
     BuildStop,
-    Bulldozer
+    Bulldozer,
+    TerraformerUp,
+    TerraformerDown
+}
+
+public enum PointerType
+{
+    Left,
+    Right
 }
 
 public partial class MainViewModel : ViewModelBase
@@ -27,6 +36,8 @@ public partial class MainViewModel : ViewModelBase
     public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
     public bool IsStopToolActive => ActiveTool == ToolMode.BuildStop;
     public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
+    public bool IsTerraformerUpToolActive => ActiveTool == ToolMode.TerraformerUp;
+    public bool IsTerraformerDownToolActive => ActiveTool == ToolMode.TerraformerDown;
 
     public bool IsPauseActive => _engine.CurrentSpeed == GameSpeed.Pause;
     public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
@@ -102,6 +113,8 @@ public partial class MainViewModel : ViewModelBase
             case "Road": ActiveTool = ToolMode.BuildRoad; break;
             case "Stop": ActiveTool = ToolMode.BuildStop; break;
             case "Bulldozer": ActiveTool = ToolMode.Bulldozer; break;
+            case "TerraformerUp": ActiveTool = ToolMode.TerraformerUp; break;
+            case "TerraformerDown": ActiveTool = ToolMode.TerraformerDown; break;
             default: ActiveTool = ToolMode.None; break;
         }
     }
@@ -123,14 +136,27 @@ public partial class MainViewModel : ViewModelBase
         {
             _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
         }
+        else if (ActiveTool == ToolMode.TerraformerUp)
+        {
+            _engine.TerraformingUpAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
+        else if (ActiveTool == ToolMode.TerraformerDown)
+        {
+            _engine.TerraformingDownAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
 
         CurrentBalance = _engine.Economy.Balance;
-
+        /* KISZEDTEM, MERT A TERRAFORMÁLÁSNÁL TÖBB DOLOG VÁLTOZIK MINT A KONKRÉT SZOMSZÉD
         var fieldsToUpdate = MapFields.Where(f =>
             Math.Abs(f.LogicalX - clickedField.LogicalX) <= 1 &&
             Math.Abs(f.LogicalY - clickedField.LogicalY) <= 1);
 
         foreach (var fieldVm in fieldsToUpdate)
+        {
+            fieldVm.UpdateImage();
+        }
+        */
+        foreach (var fieldVm in MapFields)
         {
             fieldVm.UpdateImage();
         }
@@ -229,5 +255,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsRoadToolActive));
         OnPropertyChanged(nameof(IsStopToolActive));
         OnPropertyChanged(nameof(IsBulldozerToolActive));
+        OnPropertyChanged(nameof(IsTerraformerUpToolActive));
+        OnPropertyChanged(nameof(IsTerraformerDownToolActive));
     }
 }

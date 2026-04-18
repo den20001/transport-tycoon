@@ -28,6 +28,11 @@ namespace TTC
             this.Height = height;
         }
 
+        public void ChangeHeight(int diff)
+        {
+            Height += diff;
+        }
+
         public int GetX() { return X; }
         public int GetY() { return Y; }
 

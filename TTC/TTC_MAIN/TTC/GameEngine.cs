@@ -157,6 +157,11 @@ namespace TTC
                         }
                         structures[id].Tiles.Add(currentField);
                         currentField.Structure = structures[id];
+
+                        if (currentField.Content is Road road && structures[id] is CityStructure)
+                        {
+                            road.IsCityRoad = true;
+                        }
                     }
                     newMap.Fields[x, y] = currentField;
                 }
@@ -376,6 +381,11 @@ namespace TTC
                 DeleteStopAt(x, y);
                 return;
             }
+
+            //Ha city road, akkor nem csinálunk vele semmit
+            if (targetField.Content is Road r6 && r6.IsCityRoad)
+                return;
+
             //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
             if (x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
             if (y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
@@ -410,6 +420,9 @@ namespace TTC
         }
         public void BuildStopAt(int x, int y){
             Field? targetField = GameMap.GetField(x, y);
+            //Ha city road, akkor nem csinálunk vele semmit
+            if (targetField.Content is Road r6 && r6.IsCityRoad)
+                return;
             if (targetField.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
             {
                 r.IsStop = true;
@@ -615,6 +628,150 @@ namespace TTC
         {
             if (!Economy.CanAfford(cost)) return false;
             Economy.DeductCost(cost); return true;
+        }
+
+        //TERRAFORMÁLÁS
+        public void TerraformingUpAt(int x, int y)
+        {
+            var field = GameMap.GetField(x, y);
+            if (field == null) return;
+
+            if (field.Height >= 8) return;
+
+            field.ChangeHeight(+1);
+
+            var changes = ResolveTerrain(field);
+
+            double cost = CalculateTerraformCost(changes);
+
+            if (!TryPayCost(cost))
+            {
+                field.ChangeHeight(-1);
+                return;
+            }
+
+            ApplyChanges(changes);
+
+            CalculateSlopes(GameMap);
+            UpdateRoadConnections(GameMap);
+            UpdateVehicleRoutes();
+        }
+        public void TerraformingDownAt(int x, int y)
+        {
+            var field = GameMap.GetField(x, y);
+            if (field == null) return;
+
+            if (field.Height <= 1) return;
+
+            field.ChangeHeight(-1);
+
+            var changes = ResolveTerrain(field);
+
+            double cost = CalculateTerraformCost(changes);
+
+            if (!TryPayCost(cost))
+            {
+                field.ChangeHeight(+1);
+                return;
+            }
+
+            ApplyChanges(changes);
+
+            CalculateSlopes(GameMap);
+            UpdateRoadConnections(GameMap);
+            UpdateVehicleRoutes();
+        }
+
+        private Dictionary<Field, int> ResolveTerrain(Field start)
+        {
+            Queue<Field> queue = new();
+            HashSet<Field> visited = new();
+
+            Dictionary<Field,int> changes = new();
+
+            queue.Enqueue(start);
+            visited.Add(start);
+
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+
+                foreach (var n in GetNeighbors(current))
+                {
+                    int currentHeight = current.Height;
+
+                    if (changes.ContainsKey(current))
+                        currentHeight += changes[current];
+
+                    int neighbourHeight = n.Height;
+
+                    if (changes.ContainsKey(n))
+                        neighbourHeight += changes[n];
+
+                    int diff = currentHeight - neighbourHeight;
+
+                    if (Math.Abs(diff) <= 2)
+                        continue;
+
+                    int delta;
+
+                    if (diff > 2)
+                        delta = diff - 2;
+                    else
+                        delta = diff + 2;
+
+                    if (!changes.ContainsKey(n))
+                        changes[n] = 0;
+
+                    changes[n] += delta;
+
+                    if(visited.Add(n))
+                        queue.Enqueue(n);
+                }
+            }
+
+            foreach (var key in changes.Keys.ToList())
+            {
+                var field = key;
+                int totalDelta = changes[key];
+
+                int newHeight = field.Height + totalDelta;
+
+                if (newHeight < 1)
+                    changes[key] = 1 - field.Height;
+
+                if (newHeight > 8)
+                    changes[key] = 8 - field.Height;
+            }
+
+            return changes;
+        }
+        private double CalculateTerraformCost(Dictionary<Field, int> changes)
+        {
+            return changes.Sum(c => Math.Abs(c.Value) * 100);
+        }
+        private List<Field> GetNeighbors(Field field)
+        {
+            int x = field.X;
+            int y = field.Y;
+            List<Field> neigh = new();
+            Field?[] neighbors = {
+                GameMap.GetField(x, y - 1), GameMap.GetField(x, y + 1),
+                GameMap.GetField(x - 1, y), GameMap.GetField(x + 1, y)
+            };
+
+            foreach (var n in neighbors)
+            {
+                if (n != null) neigh.Add(n);
+            }
+            return neigh;
+        }
+        private void ApplyChanges(Dictionary<Field, int> changes)
+        {
+            foreach (var kvp in changes)
+            {
+                kvp.Key.ChangeHeight(kvp.Value);
+            }
         }
     }
 }
