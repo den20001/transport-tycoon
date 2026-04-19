@@ -84,6 +84,7 @@
 					<Grid Width="40" Height="40">
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
+						<Image Source="{Binding TrafficLightImage}"/>
 					</Grid>
                   
                 </Button>
@@ -128,7 +129,9 @@
 					  BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Garázs" Command="{Binding ToggleGarageCommand}" BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Classes.active ="{Binding IsTrafficLightToolActive}"
+					Content="Közlekedési lámpák" Command="{Binding SelectToolCommand}" CommandParameter="TrafficLight"
+					BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Classes.active ="{Binding IsTerraformerUpToolActive}"
 					Content="Terraformálás Fel" Command="{Binding SelectToolCommand}" CommandParameter="TerraformerUp"
 					BorderThickness="1" Padding="15,5" FontSize="14"/>

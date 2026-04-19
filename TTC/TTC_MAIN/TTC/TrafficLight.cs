@@ -55,5 +55,9 @@ namespace TTC
                 Intervals[dir] = interval;
             }
         }
+        public List<Directions> GetAllowedDirections()
+        {
+            return AllowedDirections;
+        }
     }
 }

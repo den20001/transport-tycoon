@@ -3,6 +3,7 @@ using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 using TTC;
@@ -15,6 +16,8 @@ namespace TTC_MAIN.ViewModels
         private const int CellSize = 40; // px
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
+
+        public Bitmap? TrafficLightImage => GetTrafficLightImage();        
 
         public FieldViewModel(Field field)
         {
@@ -149,11 +152,29 @@ namespace TTC_MAIN.ViewModels
 
             return null;
         }
-        
+
+        private Bitmap? GetTrafficLightImage()
+        {
+            if (_field.Content is not Road road || road.TrafficLight == null)
+                return null;
+
+            var dir = road.TrafficLight.CurrentGreen;
+
+            switch (dir)
+            {
+                case Directions.UP: return GetCachedImage("Assets/Map/lights/Traffic_Light_Up.png");
+                case Directions.DOWN: return GetCachedImage("Assets/Map/lights/Traffic_Light_Down.png");
+                case Directions.RIGHT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Right.png");
+                case Directions.LEFT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Left.png");
+                default: return null;
+            }
+        }
+
         public void UpdateImage()
         {
             OnPropertyChanged(nameof(BaseImage));
             OnPropertyChanged(nameof(OverlayImage));
+            OnPropertyChanged(nameof(TrafficLightImage));
         }
     }
 }

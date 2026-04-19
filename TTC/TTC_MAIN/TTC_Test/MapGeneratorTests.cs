@@ -127,8 +127,8 @@ namespace TTC_Test
             // small terraform → should still be valid
             engine.TerraformingUpAt(0, 1);
 
-            var left = engine.GameMap.GetField(0, 1).Content as Road;
-            var right = engine.GameMap.GetField(1, 1).Content as Road;
+            var left = engine.GameMap.GetField(0, 1)?.Content as Road ?? null;
+            var right = engine.GameMap.GetField(1, 1)?.Content as Road ?? null;
 
             Assert.IsNotNull(left);
             Assert.IsNotNull(right);
@@ -157,8 +157,8 @@ namespace TTC_Test
             engine.TerraformingUpAt(0, 1);
             engine.TerraformingUpAt(0, 1);
 
-            var left = engine.GameMap.GetField(0, 1).Content;
-            var right = engine.GameMap.GetField(1, 1).Content;
+            var left = engine.GameMap.GetField(0, 1)?.Content ?? null;
+            var right = engine.GameMap.GetField(1, 1)?.Content ?? null;
 
             // ✔ correct expectation now:
             Assert.IsNotNull(left);   // road removed due to slope rule
@@ -182,9 +182,9 @@ namespace TTC_Test
 
             engine.TerraformingUpAt(1, 1); // small change
 
-            var field = engine.GameMap.GetField(1, 1);
+            var field = engine.GameMap.GetField(1, 1)?.Content as Road ?? null;
 
-            Assert.IsTrue(field.Content is Road);
+            Assert.IsNotNull(field);
         }
 
         [TestMethod]
@@ -202,10 +202,35 @@ namespace TTC_Test
 
             var engine = new GameEngine(path);
 
-            var road = engine.GameMap.GetField(1, 0).Content as Road;
+            var road = engine.GameMap.GetField(1, 0)?.Content as Road ?? null;
 
             Assert.IsNotNull(road);
             Assert.IsTrue(road.IsCityRoad);
+        }
+
+        [TestMethod]
+        public void TrafficLight_ShouldBePlaced_OnCrossroad()
+        {
+            string[] map =
+            {
+                "1M;1R;1M",
+                "1R;1R;1R",
+                "1M;1R;1M"
+            };
+
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+
+            var engine = new GameEngine(path);
+
+            engine.TrafficLightAt(1, 1);
+
+            var road = engine.GameMap.GetField(1, 1)?.Content as Road ?? null;
+            var light = road?.TrafficLight ?? null;
+            var hasLight = road?.HasTrafficLight ?? false;
+
+            Assert.IsNotNull(light);
+            Assert.IsTrue(hasLight);
         }
     }
 }

@@ -369,8 +369,7 @@ namespace TTC
 
                 ForestGrew?.Invoke(this, targetField);
 
-                UpdateRoadConnections(GameMap);
-                UpdateVehicleRoutes();
+                RefreshRoadState(GameMap);
             }
         }
 
@@ -414,8 +413,7 @@ namespace TTC
             {
                 targetField.Content = null;
 
-                UpdateRoadConnections(GameMap);
-                UpdateVehicleRoutes();
+                RefreshRoadState(GameMap);
             }
         }
         public void BuildStopAt(int x, int y){
@@ -510,6 +508,15 @@ namespace TTC
             // Városok és Ipar frissítése ITT EZT ÁT KELL ÍRNI, HOGY MŰKÖDJÖN AZ ÚJ STRUCTURE-REL
             //foreach(var city in GameMap.Cities) city.Update(deltaTime);
 
+            //Minden TrafficLight változtatása
+            foreach (var field in GameMap.Fields)
+            {
+                if (field?.Content is Road road)
+                {
+                    road.TrafficLight?.Update(deltaTime);
+                }
+            }
+
             // Járművek mozgatása
             foreach (var vehicle in PlayerVehicles.OwnedVehicles)
             {
@@ -529,7 +536,7 @@ namespace TTC
             {
                 _forestUpdateTimer -= 6.0;
                 UpdateForests();
-            }
+            }            
 
             GameAdvanced?.Invoke(this, deltaTime);
         }
@@ -652,10 +659,7 @@ namespace TTC
 
             ApplyChanges(changes);
 
-            CalculateSlopes(GameMap);
-            RemoveInvalidRoads(GameMap);
-            UpdateRoadConnections(GameMap);
-            UpdateVehicleRoutes();
+            RefreshRoadState(GameMap);
         }
         public void TerraformingDownAt(int x, int y)
         {
@@ -678,10 +682,7 @@ namespace TTC
 
             ApplyChanges(changes);
 
-            CalculateSlopes(GameMap);
-            RemoveInvalidRoads(GameMap);
-            UpdateRoadConnections(GameMap);
-            UpdateVehicleRoutes();
+            RefreshRoadState(GameMap);
         }
 
         private Dictionary<Field, int> ResolveTerrain(Field start)
@@ -791,6 +792,85 @@ namespace TTC
                     field.Content = null;
                 }
             }
+        }
+
+        public void TrafficLightAt(int x, int y)
+        {
+            var field = GameMap.GetField(x, y);
+            if (field?.Content is not Road road)
+                return;
+
+            //városba nem lehet rakni
+            if (road.IsCityRoad)
+                return;
+
+            var directions = road.GetAvailableDirections();
+
+            if (directions.Count < 3)
+                return;
+
+            if (road.TrafficLight == null)
+            {
+                var light = new TrafficLight(directions);
+                road.SetTrafficLight(light);
+                road.HasTrafficLight = true;
+            }
+            else
+            {
+                // later: open settings UI
+            }
+        }
+
+        private void RefreshRoadState(Map map)
+        {
+            CalculateSlopes(map);
+            RemoveInvalidRoads(map);
+            UpdateRoadConnections(map);
+
+            UpdateTrafficLights(map);
+            UpdateVehicleRoutes();
+        }
+
+        private void UpdateTrafficLights(Map map)
+        {
+            foreach(var field in map.Fields)
+            {
+                if (field?.Content is not Road road)
+                    continue;
+
+                var directions = road.GetAvailableDirections();
+
+                if (directions.Count < 3)
+                {
+                    road.SetTrafficLight(null);
+                    continue;
+                }
+
+                if (road.TrafficLight != null)
+                {
+                    UpdateTrafficLightDirection(road, directions);
+                }
+            }
+        }
+
+        private void UpdateTrafficLightDirection(Road road, List<Directions> newDirs)
+        {
+            var light = road.TrafficLight!;
+
+            if (light == null || lightDirectionsChanged(light, newDirs))
+            {
+                var newLight = new TrafficLight(newDirs);
+                road.SetTrafficLight(newLight);
+            }
+        }
+        private bool lightDirectionsChanged(TrafficLight light, List<Directions> newDirs)
+        {
+            var current = light.GetAllowedDirections();
+
+            if (current.Count != newDirs.Count)
+                return true;
+
+            return !current.All(d => newDirs.Contains(d));
         }
     }
 }

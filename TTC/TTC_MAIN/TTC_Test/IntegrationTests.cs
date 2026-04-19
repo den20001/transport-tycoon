@@ -47,6 +47,12 @@ namespace TTC_Test
             var engine = new GameEngine(CreateRealMap());
 
             var field = engine.GameMap.GetField(2, 2);
+
+            if (field == null)
+            {
+                Assert.IsTrue(false);
+            }
+
             int original = field.Height;
 
             engine.TerraformingUpAt(2, 2);

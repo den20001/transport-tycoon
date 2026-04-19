@@ -15,14 +15,9 @@ public enum ToolMode
     BuildRoad,
     BuildStop,
     Bulldozer,
+    TrafficLight,
     TerraformerUp,
     TerraformerDown
-}
-
-public enum PointerType
-{
-    Left,
-    Right
 }
 
 public partial class MainViewModel : ViewModelBase
@@ -36,6 +31,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
     public bool IsStopToolActive => ActiveTool == ToolMode.BuildStop;
     public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
+    public bool IsTrafficLightToolActive => ActiveTool == ToolMode.TrafficLight;
     public bool IsTerraformerUpToolActive => ActiveTool == ToolMode.TerraformerUp;
     public bool IsTerraformerDownToolActive => ActiveTool == ToolMode.TerraformerDown;
 
@@ -113,6 +109,7 @@ public partial class MainViewModel : ViewModelBase
             case "Road": ActiveTool = ToolMode.BuildRoad; break;
             case "Stop": ActiveTool = ToolMode.BuildStop; break;
             case "Bulldozer": ActiveTool = ToolMode.Bulldozer; break;
+            case "TrafficLight": ActiveTool = ToolMode.TrafficLight; break;
             case "TerraformerUp": ActiveTool = ToolMode.TerraformerUp; break;
             case "TerraformerDown": ActiveTool = ToolMode.TerraformerDown; break;
             default: ActiveTool = ToolMode.None; break;
@@ -135,6 +132,10 @@ public partial class MainViewModel : ViewModelBase
         else if (ActiveTool == ToolMode.Bulldozer)
         {
             _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+        }
+        else if (ActiveTool == ToolMode.TrafficLight)
+        {
+            _engine.TrafficLightAt(clickedField.LogicalX, clickedField.LogicalY);
         }
         else if (ActiveTool == ToolMode.TerraformerUp)
         {
@@ -236,6 +237,12 @@ public partial class MainViewModel : ViewModelBase
 
             CurrentBalance = _engine.Economy.Balance;
 
+            //Lámpák változtatása
+            foreach (var fieldVM in MapFields)
+            {
+                fieldVM.UpdateImage();
+            }
+
             // TODO: járművek mozgatásának frissítése itt
         });
     }
@@ -255,6 +262,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsRoadToolActive));
         OnPropertyChanged(nameof(IsStopToolActive));
         OnPropertyChanged(nameof(IsBulldozerToolActive));
+        OnPropertyChanged(nameof(IsTrafficLightToolActive));
         OnPropertyChanged(nameof(IsTerraformerUpToolActive));
         OnPropertyChanged(nameof(IsTerraformerDownToolActive));
     }
