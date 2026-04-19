@@ -16,7 +16,7 @@ namespace TTC
         public int Y { get; protected set; }
         private int timeTillMaintenance;
 
-        public Field logicPos { get; protected set; }
+        public int currField { get; protected set; } //Stops[currField] a jelenlegi mező
         protected int fillLevel = 0;
 
         public readonly int Capacity;
@@ -25,22 +25,14 @@ namespace TTC
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
 
-        public Directions LogicHeading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a VisualHeading még nem.
+        public Directions Heading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a VisualHeading még nem.
         //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
-        public int VisualHeading { private set; get; } //Merre néz a jármű viewban. Ha ez eltér a LogicHeadingtől (0 = fel, 90 = jobbra...), akkor ahogy a jármű halad a mezőn folyamatosan változnia kell
         public int PurchasePrice { get; protected set; }
 
-        public double VisualX { get; protected set; }
-        public double VisualY { get; protected set; }
-        protected Field? targetField;
-
-
-        protected readonly int maxSpeed; //clock intervals to reach next field
-        public int CurrSpeed { get; protected set; } //has to be HIGHER than maxSpeed
+        protected int maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
+        private int currSpeed; //eltöltött idő jelenlegi mezőn
 
         public string CargoType = "";
-
-        private bool isStopped;
 
         //Útvonal információk
         public List<Field> Route { get; set; } = new List<Field>();
@@ -50,55 +42,115 @@ namespace TTC
         public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
         {
             this.maxSpeed = maxSpeed;
-            CurrSpeed = maxSpeed;
+            currSpeed = 0;
             this.Capacity = Capacity;
             this.MaintenanceCost = MaintenanceCost;
             this.MaintenanceInterval = MaintenanceInterval;
         }
 
-        public void SpawnAt(Field startField)
+        public void SpawnAt(List<Field> Stops, Directions heading)
         {
-            logicPos = startField;
-            X = startField.GetX();
-            Y = startField.GetY();
-            VisualX = X;
-            VisualY = Y;
-
-            isStopped = false;
+            currField = 0;
+            currSpeed = 0;
+            this.Stops = Stops;
+            X = Stops[0].GetX();
+            Y = Stops[0].GetY();
+            Heading = heading;
         }
 
-        public virtual void Move(double deltaTime)
+        public virtual void Move()//minden tickben meghívódik
         {
-            // Ha a jármű áll, nincs útvonala, vagy nincs célmezője
-            if (isStopped || targetField == null) return;
-
-            // Mennyit haladhat előre ebben a tickben
-            double moveDistance = CurrSpeed * deltaTime;
-
-            // Távolság a jelenlegi vizuális pozíció és a célmező között
-            double dx = targetField.GetX() - VisualX;
-            double dy = targetField.GetY() - VisualY;
-            double distanceToTarget = Math.Sqrt((dx * dx) + (dy * dy)); // Pitagorasz-tétel
-
-            // Ezzel a lépéssel elérjük-e a mezőt
-            if (distanceToTarget <= moveDistance)
+            if (currSpeed < maxSpeed)
             {
-                // Pontosan a koordinátákra igazítás
-                VisualX = targetField.GetX();
-                VisualY = targetField.GetY();
-                X = targetField.GetX();
-                Y = targetField.GetY();
-                logicPos = targetField;
-
-                // TODO: következő lépés a Route-tól
+                currSpeed++;
+                return;
             }
-            else
+            if (Stops[currField].GetX() + 1 == Stops[currField + 1].GetX() && Stops[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
             {
-                // Mozgás arányosítása és hozzáadása a vizuális pozícióhoz
-                double ratio = moveDistance / distanceToTarget;
-                VisualX += dx * ratio;
-                VisualY += dy * ratio;
+                if (rr.GetAvailableDirections().Count == 2)//és ez az út kétirányú
+                {
+                    if (rr.GetAvailableDirections()[0] == Directions.LEFT)//ha az első tag BAL
+                    {
+                        if (!rr.IsPassable(rr.GetAvailableDirections()[1])) return; //akkor a másik irányba nézzük meg járható-e az út
+                    }
+                    else
+                    {
+                        if (!rr.IsPassable(rr.GetAvailableDirections()[0])) return; //különben balra járható-e az út
+                    }
+                }
+                else //ha kereszteződés/zsákutca, az irány nem számít
+                {
+                    if (!rr.IsPassable(Directions.UP)) return; //különben balra járható-e az út
+                }
             }
+            //------------------------------------------
+            else if (Stops[currField].GetX() - 1 == Stops[currField + 1].GetX() && Stops[currField + 1].Content is Road rl)
+            {
+                if (rl.GetAvailableDirections().Count == 2)
+                {
+                    if (rl.GetAvailableDirections()[0] == Directions.RIGHT)
+                    {
+                        if (!rl.IsPassable(rl.GetAvailableDirections()[1])) return;
+                    }
+                    else
+                    {
+                        if (!rl.IsPassable(rl.GetAvailableDirections()[0])) return;
+                    }
+                }
+                else //ha kereszteződés/zsákutca, az irány nem számít
+                {
+                    if (!rl.IsPassable(Directions.UP)) return;
+                }
+            }
+            //------------------------------------------
+            else if (Stops[currField].GetY() - 1 == Stops[currField + 1].GetY() && Stops[currField + 1].Content is Road rd)
+            {
+                if (rd.GetAvailableDirections().Count == 2)
+                {
+                    if (rd.GetAvailableDirections()[0] == Directions.UP)
+                    {
+                        if (!rd.IsPassable(rd.GetAvailableDirections()[1])) return;
+                    }
+                    else
+                    {
+                        if (!rd.IsPassable(rd.GetAvailableDirections()[0])) return;
+                    }
+                }
+                else //ha kereszteződés/zsákutca, az irány nem számít
+                {
+                    if (!rd.IsPassable(Directions.UP)) return;
+                }
+            }
+            //------------------------------------------
+            else if (Stops[currField].GetY() + 1 == Stops[currField + 1].GetY() && Stops[currField + 1].Content is Road ru)
+            {
+                if (ru.GetAvailableDirections().Count == 2)
+                {
+                    if (ru.GetAvailableDirections()[0] == Directions.UP)
+                    {
+                        if (!ru.IsPassable(ru.GetAvailableDirections()[1])) return;
+                    }
+                    else
+                    {
+                        if (!ru.IsPassable(ru.GetAvailableDirections()[0])) return;
+                    }
+                }
+                else //ha kereszteződés/zsákutca, az irány nem számít
+                {
+                    if (!ru.IsPassable(Directions.UP)) return;
+                }
+            }
+            //Eddigre ha bármi miatt nem tudunk továbblépni, akkor visszatértünk, lehet lépni
+            /* Lekezelendő esetek:
+             * - Kanyar
+             * - Kereszteződés (ugyanaz mint a kanyar?)
+             * - Megálló
+             * - Egyenes út
+             * - Lejtő
+             * - Megálló + Lejtő
+             */
+
+
         }
 
         public int UnloadCargo(string type)
