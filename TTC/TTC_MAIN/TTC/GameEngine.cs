@@ -647,7 +647,13 @@ namespace TTC
 
             field.ChangeHeight(+1);
 
-            var changes = ResolveTerrain(field);
+            var (changes, IsCity) = ResolveTerrain(field);
+
+            if (IsCity)
+            {
+                field.ChangeHeight(-1);
+                return;
+            }
 
             double cost = CalculateTerraformCost(changes);
 
@@ -670,7 +676,12 @@ namespace TTC
 
             field.ChangeHeight(-1);
 
-            var changes = ResolveTerrain(field);
+            var (changes, IsCity) = ResolveTerrain(field);
+            if (IsCity)
+            {
+                field.ChangeHeight(+1);
+                return;
+            }
 
             double cost = CalculateTerraformCost(changes);
 
@@ -685,12 +696,13 @@ namespace TTC
             RefreshRoadState(GameMap);
         }
 
-        private Dictionary<Field, int> ResolveTerrain(Field start)
+        private (Dictionary<Field, int>, bool) ResolveTerrain(Field start)
         {
             Queue<Field> queue = new();
             HashSet<Field> visited = new();
 
             Dictionary<Field,int> changes = new();
+            bool IsCity = false;
 
             queue.Enqueue(start);
             visited.Add(start);
@@ -703,8 +715,11 @@ namespace TTC
                 {
                     int currentHeight = current.Height;
 
+                    if (n.Content is Factory || n.Content is City || (n.Content is Road road && road.IsCityRoad))
+                        IsCity = true;
+
                     if (changes.ContainsKey(current))
-                        currentHeight += changes[current];
+                    currentHeight += changes[current];
 
                     int neighbourHeight = n.Height;
 
@@ -732,6 +747,10 @@ namespace TTC
                         queue.Enqueue(n);
                 }
             }
+            if (IsCity)
+            {
+                return (changes, IsCity);
+            }
 
             foreach (var key in changes.Keys.ToList())
             {
@@ -747,7 +766,7 @@ namespace TTC
                     changes[key] = 8 - field.Height;
             }
 
-            return changes;
+            return (changes,IsCity);
         }
         private double CalculateTerraformCost(Dictionary<Field, int> changes)
         {
