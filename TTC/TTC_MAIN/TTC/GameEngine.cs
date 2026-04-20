@@ -830,6 +830,10 @@ namespace TTC
 
             if (road.TrafficLight == null)
             {
+                if (!TryPayCost(100))
+                {
+                    return;
+                }
                 var light = new TrafficLight(directions);
                 road.SetTrafficLight(light);
                 road.HasTrafficLight = true;
