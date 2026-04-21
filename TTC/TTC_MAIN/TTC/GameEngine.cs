@@ -813,34 +813,35 @@ namespace TTC
             }
         }
 
-        public void TrafficLightAt(int x, int y)
+        public TrafficLight? TrafficLightAt(int x, int y)
         {
             var field = GameMap.GetField(x, y);
             if (field?.Content is not Road road)
-                return;
+                return null;
 
             //városba nem lehet rakni
             if (road.IsCityRoad)
-                return;
+                return null;
 
             var directions = road.GetAvailableDirections();
 
             if (directions.Count < 3)
-                return;
+                return null;
 
             if (road.TrafficLight == null)
             {
                 if (!TryPayCost(100))
                 {
-                    return;
+                    return null;
                 }
                 var light = new TrafficLight(directions);
                 road.SetTrafficLight(light);
                 road.HasTrafficLight = true;
+                return null;
             }
             else
             {
-                // later: open settings UI
+                return road.TrafficLight;
             }
         }
 

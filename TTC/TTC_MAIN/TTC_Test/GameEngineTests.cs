@@ -3,7 +3,7 @@
 namespace TTC_Test
 {
     [TestClass]
-    public class MapGeneratorTests
+    public class GameEngineTests
     {
         [TestMethod]
         public void MapGenerator_ValidCity3x3_ShouldCreateCity()
@@ -124,7 +124,7 @@ namespace TTC_Test
 
             var engine = new GameEngine(path);
 
-            // small terraform → should still be valid
+            //kis terraformálás mindig lehet
             engine.TerraformingUpAt(0, 1);
 
             var left = engine.GameMap.GetField(0, 1)?.Content as Road ?? null;
@@ -133,7 +133,7 @@ namespace TTC_Test
             Assert.IsNotNull(left);
             Assert.IsNotNull(right);
 
-            // they should still connect
+            //Kapcsolódnak még
             Assert.IsTrue(left.Connections.HasFlag(DirectionMask.RIGHT));
             Assert.IsTrue(right.Connections.HasFlag(DirectionMask.LEFT));
         }
@@ -153,15 +153,14 @@ namespace TTC_Test
 
             var engine = new GameEngine(path);
 
-            // raise left side multiple times (creates steep slope)
+            //2-szer emelünk, már remove-ol
             engine.TerraformingUpAt(0, 1);
             engine.TerraformingUpAt(0, 1);
 
             var left = engine.GameMap.GetField(0, 1)?.Content ?? null;
             var right = engine.GameMap.GetField(1, 1)?.Content ?? null;
 
-            // ✔ correct expectation now:
-            Assert.IsNotNull(left);   // road removed due to slope rule
+            Assert.IsNotNull(left); //leszedi az utat
             Assert.IsNull(right);
         }
 
@@ -180,7 +179,7 @@ namespace TTC_Test
 
             var engine = new GameEngine(path);
 
-            engine.TerraformingUpAt(1, 1); // small change
+            engine.TerraformingUpAt(1, 1);
 
             var field = engine.GameMap.GetField(1, 1)?.Content as Road ?? null;
 
@@ -231,6 +230,83 @@ namespace TTC_Test
 
             Assert.IsNotNull(light);
             Assert.IsTrue(hasLight);
+        }
+
+        [TestMethod]
+        public void TrafficLight_ShouldNotBePlaced_OnStraightRoad()
+        {
+            string[] map =
+            {
+                "1M;1M;1M",
+                "1R;1R;1R",
+                "1M;1M;1M"
+            };
+
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+
+            var engine = new GameEngine(path);
+
+            engine.TrafficLightAt(1, 1);
+
+            var road = engine.GameMap.GetField(1, 1)?.Content as Road;
+
+            Assert.IsNotNull(road);
+            Assert.IsNull(road!.TrafficLight);
+        }
+
+        [TestMethod]
+        public void TrafficLight_ShouldBeRemoved_WhenRoadBecomesInvalid()
+        {
+            string[] map =
+            {
+                "1M;1R;1M",
+                "1R;1R;1R",
+                "1M;1R;1M"
+            };
+
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+
+            var engine = new GameEngine(path);
+
+            engine.TrafficLightAt(1, 1);
+
+            engine.DeleteRoadAt(1, 0);
+            engine.DeleteRoadAt(0, 1);
+
+            var road = engine.GameMap.GetField(1, 1)?.Content as Road;
+
+            Assert.IsNotNull(road);
+            Assert.IsNull(road!.TrafficLight);
+        }
+
+        [TestMethod]
+        public void TrafficLight_ShouldBeRemoved_WhenSlopeBecomesInvalid()
+        {
+            string[] map =
+            {
+                "1M;1R;1M",
+                "1R;1R;1R",
+                "1M;1R;1M"
+            };
+
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+
+            var engine = new GameEngine(path);
+
+            engine.TrafficLightAt(1, 1);
+
+            engine.TerraformingUpAt(1, 1);
+            engine.TerraformingUpAt(1, 1);
+
+            var road = engine.GameMap.GetField(1, 1)?.Content as Road;
+
+            if (road != null)
+            {
+                Assert.IsNull(road.TrafficLight);
+            }
         }
     }
 }
