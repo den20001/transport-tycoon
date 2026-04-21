@@ -376,8 +376,33 @@ namespace TTC
         public void DeleteRoadAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
+
+            //Nem engedem ezeket törölni
+            if(targetField?.Content == null || targetField?.Content is City || targetField?.Content is Factory)
+            {
+                return;
+            }
+            if(targetField?.Content is Road r11)
+            {
+                if (r11.IsCityRoad)
+                {
+                    return;
+                }
+            }
+
+            //pénzbe kerül
+            if (!TryPayCost(100))
+                return;
+
             if (targetField.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
+                return;
+            }
+
+            //Ha közlámpa van az adott mezőn
+            if (GameMap.GetField(x, y)?.Content is Road r5 && r5.HasTrafficLight)
+            { 
+                DeleteTrafficLightAt(x, y);
                 return;
             }
 
@@ -416,20 +441,35 @@ namespace TTC
                 RefreshRoadState(GameMap);
             }
         }
+
+        private void DeleteTrafficLightAt(int x, int y)
+        {
+            Field? targetField = GameMap.GetField(x, y);
+            if (targetField?.Content is Road r10 && r10.HasTrafficLight)
+            {
+                r10.HasTrafficLight = false;
+                r10.SetTrafficLight(null);
+            }
+
+        }
+
         public void BuildStopAt(int x, int y){
             Field? targetField = GameMap.GetField(x, y);
             //Ha city road, akkor nem csinálunk vele semmit
-            if (targetField.Content is Road r6 && r6.IsCityRoad)
+            if (targetField?.Content is Road r6 && r6.IsCityRoad)
                 return;
-            if (targetField.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
+            if (targetField?.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
             {
                 r.IsStop = true;
+                // Valahova ezt majd be kéne rakni:
+                //if (!TryPayCost(100))
+                    //return;
             }
         }
         public void DeleteStopAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
-            if (targetField.Content is Road r && r.IsStop)
+            if (targetField?.Content is Road r && r.IsStop)
             {
                 r.IsStop = false;
             }
