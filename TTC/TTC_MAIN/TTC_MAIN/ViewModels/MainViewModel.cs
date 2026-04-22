@@ -28,7 +28,7 @@ public enum PointerType
 public partial class MainViewModel : ViewModelBase
 {
     public ObservableCollection<FieldViewModel> MapFields { get; }
-    private readonly GameEngine _engine;
+    
     private readonly MainWindowViewModel _navigator;
     private const int CellSize = 40; // px
 
@@ -124,23 +124,23 @@ public partial class MainViewModel : ViewModelBase
 
         if (ActiveTool == ToolMode.BuildRoad)
         {
-            _engine.BuildRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.BuildRoadAt(clickedField.X, clickedField.Y);
         }
         if (ActiveTool == ToolMode.BuildStop)
         {
-            _engine.BuildStopAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.BuildStopAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.Bulldozer)
         {
-            _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.DeleteRoadAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.TerraformerUp)
         {
-            _engine.TerraformingUpAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.TerraformingUpAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.TerraformerDown)
         {
-            _engine.TerraformingDownAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.TerraformingDownAt(clickedField.X, clickedField.Y);
         }
 
         CurrentBalance = _engine.Economy.Balance;
@@ -242,7 +242,7 @@ public partial class MainViewModel : ViewModelBase
     {
         Dispatcher.UIThread.Post(() =>
         {
-            var fieldVm = MapFields.FirstOrDefault(f => f.LogicalX == e.GetX() && f.LogicalY == e.GetY());
+            var fieldVm = MapFields.FirstOrDefault(f => f.X == e.GetX() && f.Y == e.GetY());
 
             fieldVm?.UpdateImage();
         });

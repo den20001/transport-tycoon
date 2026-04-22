@@ -3,8 +3,10 @@ using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using TTC;
 
 namespace TTC_MAIN.ViewModels
@@ -15,18 +17,17 @@ namespace TTC_MAIN.ViewModels
         private const int CellSize = 40; // px
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
+        public Bitmap? VehicleImage => GetVehicleImage();
+
+        
 
         public FieldViewModel(Field field)
         {
             _field = field;
         }
 
-        // Canvas.Left és Canvas.Top beállításához
-        public double PixelX => _field.X * CellSize;
-        public double PixelY => _field.Y * CellSize;
-
-        public int LogicalX => _field.GetX();
-        public int LogicalY => _field.GetY();
+        public int X => _field.GetX();
+        public int Y => _field.GetY();
 
         // Statikus szótár, hogy egy képet csak egyszer töltsünk be a memóriába
         private static readonly Dictionary<string, Bitmap> ImageCache = new();
@@ -149,7 +150,81 @@ namespace TTC_MAIN.ViewModels
 
             return null;
         }
-        
+        private Bitmap? GetVehicleImage()
+        {
+            foreach (var v in _engine.PlayerVehicles.OwnedVehicles)
+            {
+                if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y) {
+                    string v_name = "Bus_1";//Bus_1 jelenik meg ha valami hiba tortenik
+                    if (v is Truck_Res1)
+                    {
+                        v_name = "Truck_Resource_1";
+                    }
+                    if (v is Truck_Res2)
+                    {
+                        v_name = "Truck_Resource_2";
+                    }
+                    if (v is Truck_Prod1)
+                    {
+                        v_name = "Truck_Product_1";
+                    }
+                    if (v is Truck_Prod2)
+                    {
+                        v_name = "Truck_Product_2";
+                    }
+                    if (v is Bus1)
+                    {
+                        v_name = "Bus_1";
+                    }
+                    if (v is Bus2)
+                    {
+                        v_name = "Bus_2";
+                    }
+                    switch (v.Heading)
+                    {
+                        case Directions.LEFT:
+                            switch (v.LastHeading)
+                            {
+                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Left.png");
+                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Left.png");
+                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
+                            }
+                            break;
+                        case Directions.RIGHT:
+                            switch (v.LastHeading)
+                            {
+                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
+                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Right.png");
+                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Right.png");
+                            }
+                            break;
+                        case Directions.UP:
+                            switch (v.LastHeading)
+                            {
+                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
+                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Left.png");
+                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Right.png");
+                            }
+                            break;
+                        case Directions.DOWN:
+                            switch (v.LastHeading)
+                            {
+                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Left.png");
+                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Right.png");
+                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Down.png");
+                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Left.png");
+                            }
+                             break;
+                    }
+                }
+                
+            }
+            return GetCachedImage("$Assets/Vehicles/Bus_1/Bottom_Left.png");
+        }
+
         public void UpdateImage()
         {
             OnPropertyChanged(nameof(BaseImage));
