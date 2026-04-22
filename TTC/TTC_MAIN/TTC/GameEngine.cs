@@ -394,7 +394,7 @@ namespace TTC
             if (!TryPayCost(100))
                 return;
 
-            if (targetField.Content is Road r && r.IsStop) {
+            if (targetField?.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
                 return;
             }
@@ -407,14 +407,14 @@ namespace TTC
             }
 
             //Ha city road, akkor nem csinálunk vele semmit
-            if (targetField.Content is Road r6 && r6.IsCityRoad)
+            if (targetField?.Content is Road r6 && r6.IsCityRoad)
                 return;
 
             //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
-            if (x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
-            if (y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
-            if (x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
-            if (y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
+            if (x > 0 && GameMap.GetField(x-1,y)?.Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
+            if (y > 0 && GameMap.GetField(x, y-1)?.Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
+            if (x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y)?.Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
+            if (y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1)?.Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
 
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
@@ -455,16 +455,46 @@ namespace TTC
 
         public void BuildStopAt(int x, int y){
             Field? targetField = GameMap.GetField(x, y);
-            //Ha city road, akkor nem csinálunk vele semmit
-            if (targetField?.Content is Road r6 && r6.IsCityRoad)
+
+            if (targetField == null)
                 return;
-            if (targetField?.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
+
+            var field = targetField?.Content;
+            bool buildableNextTo = false;
+
+            if (field is Road r6 && r6.IsCityRoad)
+                return;
+            if (field is Road r7 && r7.IsStop)
+                return;
+            if (field is City || field is Factory)
+                return;
+            if (field is Road r8 && targetField != null)
             {
-                r.IsStop = true;
-                // Valahova ezt majd be kéne rakni:
-                //if (!TryPayCost(100))
-                    //return;
+                var neighbours = GameMap.GetNeighbours(targetField);
+
+                foreach(var n in neighbours)
+                {
+                    if (n.Content is Road r && r.IsCityRoad)
+                        buildableNextTo = true;
+                    if (n.Content is City)
+                        buildableNextTo = true;
+                    if (n.Content is Factory)
+                        buildableNextTo = true;
+                }
             }
+            if(field is Road r9 && buildableNextTo)
+            {
+                var directions = r9.GetAvailableDirections();
+                if (directions.Count > 2)
+                    return;
+                else if (directions.Count < 2)
+                    return;
+                if(directions[0] != GetOppositeDirection(directions[1]))
+                    return;
+                r9.IsStop = true;
+                if (!TryPayCost(100))
+                    return;
+            }            
         }
         public void DeleteStopAt(int x, int y)
         {
