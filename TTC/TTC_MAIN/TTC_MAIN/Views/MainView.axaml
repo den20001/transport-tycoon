@@ -81,9 +81,10 @@
                         CommandParameter="{Binding}"
                         Padding="0" Margin="0" BorderThickness="0" Background="Transparent"
                         Width="40" Height="40">
-					<Grid Width="40" Height="40">
+					<Grid Width="40" Height="40" RenderOptions.BitmapInterpolationMode="None">
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
+						<Image Source="{Binding VehicleImage}"/>
 					</Grid>
                   
                 </Button>
@@ -97,12 +98,6 @@
                 <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.Styles>
-              <Style Selector="ContentPresenter" x:DataType="vm:VehicleViewModel">
-                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
-                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
-              </Style>
-            </ItemsControl.Styles>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Rectangle Width="40" Height="40" Fill="Blue" RadiusX="3" RadiusY="3" />

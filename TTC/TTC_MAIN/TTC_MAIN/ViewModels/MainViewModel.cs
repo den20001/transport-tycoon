@@ -27,7 +27,6 @@ public enum PointerType
 
 public partial class MainViewModel : ViewModelBase
 {
-    public ObservableCollection<VehicleViewModel> Vehicles { get; }
     public ObservableCollection<FieldViewModel> MapFields { get; }
     private readonly GameEngine _engine;
     private readonly MainWindowViewModel _navigator;
@@ -67,7 +66,6 @@ public partial class MainViewModel : ViewModelBase
     {
         _navigator = navigator;
 
-        Vehicles = new ObservableCollection<VehicleViewModel>();
         MapFields = new ObservableCollection<FieldViewModel>();
 
         _engine = new GameEngine(mapPath);

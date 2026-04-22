@@ -13,7 +13,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {
@@ -47,7 +47,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {
@@ -81,7 +81,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {
@@ -111,7 +111,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {
@@ -141,7 +141,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {
@@ -171,7 +171,7 @@ namespace TTC
         {
 
         }
-        public int LoadCargo(int amount, string type)
+        public override int LoadCargo(int amount, string type)
         {
             if (this.fillLevel != 0 && !type.Equals(CargoType))
             {

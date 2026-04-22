@@ -36,6 +36,7 @@ namespace TTC
         {
             Economy = new EconomyManager(100000);
             Economy.OnBankrupt += HandleBankruptcy;
+            Vehicle.RouteRequest += RouteRequest;
 
             GameMap = MapGenerator(filename)!;
             PlayerVehicles = new Garage();
@@ -45,6 +46,8 @@ namespace TTC
             _timer = new Timer(16);
             _timer.Elapsed += Timer_Tick;
         }
+
+        
 
         public Map MapGenerator(string filename)
         {
@@ -387,10 +390,10 @@ namespace TTC
                 return;
 
             //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
-            if (x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
-            if (y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
-            if (x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
-            if (y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
+            if (GameMap.GetField(x - 1, y) is not null && x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
+            if (GameMap.GetField(x, y - 1) is not null && y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
+            if (GameMap.GetField(x + 1, y) is not null && x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
+            if (GameMap.GetField(x, y + 1) is not null && y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
 
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
@@ -405,7 +408,7 @@ namespace TTC
                         //MoveToInactive(v); //TODO: aktív/inaktív járművek és köztük átmozgás
                     }
                 }
-                if (v.logicPos == targetField)
+                if (v.Stops[v.currField] == targetField)
                 {
                     return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
                 }
@@ -438,24 +441,25 @@ namespace TTC
         }
         private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
         {
-            foreach(var v in PlayerVehicles.OwnedVehicles) //TODO: ezt át kell írni ActiveVehicles-re, amikor az aktív/inaktív járművek implementálva lesznek.
+            foreach(var v in PlayerVehicles.OwnedVehicles)
             {
-                if (v.Stops.Count > 0) UpdateVehicleRoutes(v);
+                if (v.Stops.Count >= 2) UpdateVehicleRoutes(v);
             }
         }
         private void UpdateVehicleRoutes(Vehicle v) //Útvonal a következő megállóig.
         //Nem lehet az egész útvonalat egyben legenerálni, mivel nem feltételezhető, hogy az autó jelenlegi pozíciója rajta van ezen az útvonalon
         //Kell egy EventHandler, ami meghívja ezt a függvényt, amikor egy jármű el akar indulni megállóból.
         {
-            if (v.Stops[v.NextStop] == v.logicPos)
+            if (v.Stops[v.NextStop] == v.Stops[v.currField])
             {
-                v.NextStop++; 
+                v.NextStop++;
+                v.currField = 0;
                 if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
             }
             List<Field>? newRoute = null;
-            while (v.Stops[v.NextStop] != v.logicPos)
+            while (v.Stops[v.NextStop] != v.Stops[v.currField])
             {
-                newRoute = GameMap.FindRoute(v.logicPos, v.Stops[v.NextStop], v.LogicHeading);
+                newRoute = GameMap.FindRoute(v.Stops[v.currField], v.Stops[v.NextStop], v.Heading);
                 if (newRoute == null)
                 {
                     v.NextStop++;
@@ -513,7 +517,7 @@ namespace TTC
             // Járművek mozgatása
             foreach (var vehicle in PlayerVehicles.OwnedVehicles)
             {
-                vehicle.Move(deltaTime);
+                vehicle.Move();
             }
 
             // Economy (időszakos levonás) és jármű költségek
@@ -790,6 +794,17 @@ namespace TTC
                 {
                     field.Content = null;
                 }
+            }
+        }
+        private void RouteRequest(object? sender, EventArgs e)
+        {
+            if (sender is Vehicle v)
+            {
+                UpdateVehicleRoutes(v);
+            }
+            else
+            {
+                UpdateVehicleRoutes();
             }
         }
     }
