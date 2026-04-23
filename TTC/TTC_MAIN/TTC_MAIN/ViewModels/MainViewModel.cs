@@ -43,7 +43,20 @@ public partial class MainViewModel : ViewModelBase
     public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
     public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
     public bool IsSpeed4Active => _engine.CurrentSpeed == GameSpeed.SuperFast;
-    public Tuple<Vehicle, string>? SelectedVehicle;
+    private Tuple<Vehicle, string>? _selectedVehicle;
+    public Tuple<Vehicle, string>? SelectedVehicle
+    {
+        get
+        {
+            return _selectedVehicle;
+        }
+        set
+        {
+            _selectedVehicle = value;
+            OnPropertyChanged(nameof(SelectedVehicle));
+            OnPropertyChanged(nameof(IsVehicleSelected));
+        }
+    }
     public bool IsVehicleSelected => SelectedVehicle is not null;
 
     [ObservableProperty]

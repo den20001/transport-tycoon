@@ -204,12 +204,12 @@
                 <Grid Grid.Row="1" ColumnDefinitions="*, *">
                     <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,10,0">
                         <TextBlock Text="Új jármű vásárlása" Foreground="#AAAAAA" FontWeight="Bold"/>
-                        <Button Content="Nyersanyag Kamion 1 ($5,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res1" HorizontalAlignment="Stretch"/>
-                        <Button Content="Nyersanyag Kamion 2 ($6,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res2" HorizontalAlignment="Stretch"/>
-                        <Button Content="Áruszállító Kamion 1 ($4,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod1" HorizontalAlignment="Stretch"/>
-                        <Button Content="Áruszállító Kamion 2 ($5,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod2" HorizontalAlignment="Stretch"/>
-                        <Button Content="KisBusz ($2,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus1" HorizontalAlignment="Stretch"/>
-                        <Button Content="NagyBusz ($10,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus2" HorizontalAlignment="Stretch"/>
+                        <Button Content="Nyersanyag Kamion 1 ($5,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Nyersanyag Kamion 2 ($6,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Áruszállító Kamion 1 ($4,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Áruszállító Kamion 2 ($5,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="KisBusz ($2,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="NagyBusz ($10,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Spacing="10" Margin="10,0,0,0">
@@ -220,13 +220,13 @@
                     </StackPanel>
                 </Grid>
 				<Button Grid.Row="2" Content="Eladás" Command="{Binding ToggleGarageCommand}"
-                        HorizontalAlignment="Left" Background="#D32F2F" Foreground="White"
+                        HorizontalAlignment="Left" Background="Orange" Foreground="Black"
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
 				<Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
-                        HorizontalAlignment="Center" Background="#D32F2F" Foreground="White" 
+                        HorizontalAlignment="Right" Background="#D32F2F" Foreground="White" 
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
 				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding ToggleGarageCommand}"
-                        HorizontalAlignment="Right" Background="White" Foreground="Black"
+                        HorizontalAlignment="Center" Background="White" Foreground="Black"
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
 			</Grid>
         </Border>
