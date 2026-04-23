@@ -121,7 +121,6 @@
 			  <Button Classes="toolbtn" Classes.active="{Binding IsStopToolActive}"
 					  Content="Megálló lehelyezése" Command="{Binding SelectToolCommand}" CommandParameter="Stop"
 					  BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Garázs" Command="{Binding ToggleGarageCommand}" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Classes.active ="{Binding IsTerraformerUpToolActive}"
@@ -215,14 +214,21 @@
 
                     <StackPanel Grid.Column="1" Spacing="10" Margin="10,0,0,0">
                         <TextBlock Text="Saját járművek" Foreground="#AAAAAA" FontWeight="Bold"/>
-                        <ListBox ItemsSource="{Binding FleetDisplay}" Background="#1A1A1A" Foreground="White" Height="250" CornerRadius="5"/>
+                        <ListBox ItemsSource="{Binding FleetDisplay}"  DisplayMemberBinding="{Binding Item2}" Background="#1A1A1A" Foreground="White" Height="250" CornerRadius="5"
+								 SelectionMode="Single" SelectedItem="{Binding SelectedVehicle}"
+								 />
                     </StackPanel>
                 </Grid>
-
-                <Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
+				<Button Grid.Row="2" Content="Eladás" Command="{Binding ToggleGarageCommand}"
+                        HorizontalAlignment="Left" Background="#D32F2F" Foreground="White"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
+				<Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
                         HorizontalAlignment="Center" Background="#D32F2F" Foreground="White" 
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
-            </Grid>
+				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding ToggleGarageCommand}"
+                        HorizontalAlignment="Right" Background="White" Foreground="Black"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
+			</Grid>
         </Border>
     </Grid>
   </Grid>

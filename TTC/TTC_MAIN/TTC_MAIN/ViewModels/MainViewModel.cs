@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Input;
@@ -42,6 +43,8 @@ public partial class MainViewModel : ViewModelBase
     public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
     public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
     public bool IsSpeed4Active => _engine.CurrentSpeed == GameSpeed.SuperFast;
+    public Tuple<Vehicle, string>? SelectedVehicle;
+    public bool IsVehicleSelected => SelectedVehicle is not null;
 
     [ObservableProperty]
     private double _mapWidth;
@@ -177,7 +180,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isGarageOpen = false;
 
-    public ObservableCollection<string> FleetDisplay { get; } = new ObservableCollection<string>();
+    public ObservableCollection<Tuple<Vehicle, string>> FleetDisplay { get; } = new ObservableCollection<Tuple<Vehicle, string>>();
 
 
     [RelayCommand]
@@ -218,7 +221,7 @@ public partial class MainViewModel : ViewModelBase
         FleetDisplay.Clear();
         foreach (var vehicle in _engine.PlayerVehicles.OwnedVehicles)
         {
-            FleetDisplay.Add($"{vehicle.GetType().Name} (Kapacitás: {vehicle.Capacity})");
+            FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle.GetType().Name} (Kapacitás: {vehicle.Capacity})"));
         }
     }
 

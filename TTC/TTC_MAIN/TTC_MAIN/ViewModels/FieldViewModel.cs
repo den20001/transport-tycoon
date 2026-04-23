@@ -28,6 +28,8 @@ namespace TTC_MAIN.ViewModels
 
         public int X => _field.GetX();
         public int Y => _field.GetY();
+        public int PixelX => CellSize * X;
+        public int PixelY => CellSize * Y;
 
         // Statikus szótár, hogy egy képet csak egyszer töltsünk be a memóriába
         private static readonly Dictionary<string, Bitmap> ImageCache = new();
