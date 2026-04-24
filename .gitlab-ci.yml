@@ -20,8 +20,10 @@ test-job:
     - echo "Belépés KÖZVETLENÜL a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet test --configuration Release --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
+    - dotnet add package coverlet.collector
+    
+    - echo "Egységtesztek futtatása és lefedettség mérése (DEBUG módban)..."
+    - dotnet test --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
     
     - echo "Létrejött XML fájlok keresése (hibakereséshez):"
     - find ./TestResults -name "*.xml"
