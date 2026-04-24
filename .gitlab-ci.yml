@@ -13,14 +13,12 @@ build-job:
     - cd TTC/TTC_MAIN
     - dotnet build TTC_MAIN.sln --configuration Release
 
-# 2. Lépés: A tesztek futtatása ÉS Kódlefedettség mérése
+# 2. Lépés: A tesztek futtatása és kódlefedettség mérése
 test-job:
   stage: test
   script:
     - echo "Belépés a kód mappájába..."
     - cd TTC/TTC_MAIN
-    
-    - dotnet add TTC_Test/TTC_Test.csproj package coverlet.collector
     
     - echo "Egységtesztek futtatása és lefedettség mérése..."
     - dotnet test TTC_Test/TTC_Test.csproj --configuration Release --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
