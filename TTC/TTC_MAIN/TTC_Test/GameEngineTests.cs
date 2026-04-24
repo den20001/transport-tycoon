@@ -308,5 +308,147 @@ namespace TTC_Test
                 Assert.IsNull(road.TrafficLight);
             }
         }
+
+
+        [TestMethod]
+        public void BuildRoadAt_EmptyField_ShouldCost100_AndCreateRoad()
+        {
+            string[] map = { "1M;1M;1M" };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+            double initialBalance = engine.Economy.Balance;
+
+            engine.BuildRoadAt(1, 0);
+
+            var field = engine.GameMap.GetField(1, 0)?.Content;
+            Assert.IsNotNull(field);
+            Assert.IsInstanceOfType(field, typeof(Road));
+            Assert.AreEqual(initialBalance - 100, engine.Economy.Balance); // Az üres mezőre építés pontosan 100-ba kerül
+        }
+
+        [TestMethod]
+        public void BuildRoadAt_OnForest_ShouldCost150()
+        {
+            string[] map = { "1M;1T;1M" }; // 1T = Forest
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+            double initialBalance = engine.Economy.Balance;
+
+            engine.BuildRoadAt(1, 0); // Építés az erdőre
+
+            var field = engine.GameMap.GetField(1, 0)?.Content;
+            Assert.IsNotNull(field);
+            Assert.IsInstanceOfType(field, typeof(Road));
+            Assert.AreEqual(initialBalance - 150, engine.Economy.Balance); // Erdő irtása + útépítés 150-be kerül
+        }
+
+        [TestMethod]
+        public void BuildRoadAt_InsufficientFunds_ShouldNotBuild()
+        {
+            string[] map = { "1M;1M;1M" };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+
+            // Kassza nullázás
+            engine.Economy.DeductCost(engine.Economy.Balance);
+
+            engine.BuildRoadAt(1, 0);
+
+            var field = engine.GameMap.GetField(1, 0)?.Content;
+            Assert.IsNull(field); // Nem épült meg az út
+        }
+
+        [TestMethod]
+        public void BuildStopAt_NextToCity_StraightRoad_ShouldCreateStop()
+        {
+            // Egy érvényes 3x3-as város (1C1) és alatta egy egyenes út
+            string[] map = {
+                "1C1;1C1;1C1;1M",
+                "1C1;1C1;1C1;1M",
+                "1C1;1C1;1C1;1M",
+                "1M;1R;1R;1R"
+            };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+
+            // A (2,3) koordinátán lévő út egyenes, és pont a (2,2) városmező alatt van
+            engine.BuildStopAt(2, 3);
+
+            var road = engine.GameMap.GetField(2, 3)?.Content as Road;
+            Assert.IsNotNull(road);
+            Assert.IsTrue(road.IsStop); // Sikeresen megállóvá alakult
+        }
+
+        [TestMethod]
+        public void BuildStopAt_CurveRoad_ShouldNotCreateStop()
+        {
+            // Egy érvényes 3x3-as város, alatta kanyarodó út (Jobbra és Le)
+            string[] map = {
+                "1C1;1C1;1C1;1M",
+                "1C1;1C1;1C1;1M",
+                "1C1;1C1;1C1;1M",
+                "1M;1R;1R;1M",
+                "1M;1R;1M;1M"
+            };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+
+            // Az (1,3) út kanyar, hiába van a város (1,2) mellett
+            engine.BuildStopAt(1, 3);
+
+            var road = engine.GameMap.GetField(1, 3)?.Content as Road;
+            Assert.IsNotNull(road);
+            Assert.IsFalse(road.IsStop); // Nem lehet megálló
+        }
+
+        [TestMethod]
+        public void DeleteRoadAt_WithTrafficLight_ShouldOnlyRemoveLightFirst()
+        {
+            // Kereszteződés
+            string[] map = {
+                "1M;1R;1M",
+                "1R;1R;1R",
+                "1M;1R;1M"
+            };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+
+            // Lámpa lerakása a kereszteződésbe
+            engine.TrafficLightAt(1, 1);
+            var road = engine.GameMap.GetField(1, 1)?.Content as Road;
+            Assert.IsTrue(road!.HasTrafficLight);
+
+            // Első törlés
+            engine.DeleteRoadAt(1, 1);
+
+            // A lámpa eltűnt, de az út még megvan
+            Assert.IsFalse(road.HasTrafficLight);
+            Assert.IsNotNull(engine.GameMap.GetField(1, 1)?.Content);
+
+            // Második törlés
+            engine.DeleteRoadAt(1, 1);
+
+            // Most már maga az út is törlődött
+            Assert.IsNull(engine.GameMap.GetField(1, 1)?.Content);
+        }
+
+        [TestMethod]
+        public void SetSpeed_ShouldChangeCurrentSpeed()
+        {
+            string[] map = { "1M;1M" };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+
+            engine.SetSpeed(2); // GameSpeed.Fast
+
+            Assert.AreEqual(GameSpeed.Fast, engine.CurrentSpeed);
+        }
     }
 }
