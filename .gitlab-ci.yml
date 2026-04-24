@@ -9,14 +9,18 @@ stages:
 build-job:
   stage: build
   script:
-    - echo "Fájlok listázása a szerveren (hibakereséshez):"
-    - ls -la
+    - echo "Belépés a kód mappájába..."
+    - cd TTC/TTC_MAIN
+    
     - echo "C# projekt fordítása folyamatban..."
-    - dotnet build --configuration Release
+    - dotnet build TTC_MAIN.sln --configuration Release
 
 # 2. Lépés: A tesztek futtatása
 test-job:
   stage: test
   script:
+    - echo "Belépés a kód mappájába..."
+    - cd TTC/TTC_MAIN
+    
     - echo "Egységtesztek (Unit Tests) futtatása..."
-    - dotnet test --configuration Release --logger "console;verbosity=detailed"
+    - dotnet test TTC_Test/TTC_Test.csproj --configuration Release --logger "console;verbosity=detailed"
