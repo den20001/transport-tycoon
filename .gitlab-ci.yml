@@ -21,6 +21,8 @@ test-job:
     - echo "Belépés a kód mappájába..."
     - cd TTC/TTC_MAIN
     
+    - dotnet add TTC_Test/TTC_Test.csproj package coverlet.collector
+
     - echo "Egységtesztek futtatása és lefedettség mérése..."
     - dotnet test TTC_Test/TTC_Test.csproj --configuration Release --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
     
