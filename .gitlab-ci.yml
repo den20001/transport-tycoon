@@ -15,31 +15,30 @@ build-job:
     - echo "C# projekt fordítása folyamatban..."
     - dotnet build TTC_MAIN.sln --configuration Release
 
+# 2. Lépés: A tesztek futtatása ÉS Kódlefedettség (Coverage) mérése
 test-job:
   stage: test
   script:
     - echo "Belépés a kód mappájába..."
     - cd TTC/TTC_MAIN
     
-    - dotnet add TTC_Test/TTC_Test.csproj package coverlet.collector
-
+    - dotnet add TTC_Test/TTC_Test.csproj package coverlet.msbuild
+    
     - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet test TTC_Test/TTC_Test.csproj --configuration Release --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
+    - dotnet test TTC_Test/TTC_Test.csproj --configuration Release /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura /p:CoverletOutput="./TestResults/coverage.cobertura.xml"
     
     - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"./TestResults/*/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
-    
+    - reportgenerator -reports:"./TestResults/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
-  
   artifacts:
     paths:
-      - TTC/TTC_MAIN/CoverageReport/ # Itt lesz a kattintható HTML riport
+      - TTC/TTC_MAIN/CoverageReport/
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: TTC/TTC_MAIN/TestResults/*/coverage.cobertura.xml
+        path: TTC/TTC_MAIN/TestResults/coverage.cobertura.xml
