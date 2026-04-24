@@ -53,20 +53,20 @@ namespace TTC
             int y = f.GetY();
 
             // Up
-            if (y > 0)
-                neighbours.Add(Fields[x, y - 1]);
-
-            // Down
-            if (y < Fields.GetLength(1) - 1)
-                neighbours.Add(Fields[x, y + 1]);
-
-            // Left
             if (x > 0)
                 neighbours.Add(Fields[x - 1, y]);
 
-            // Right
+            // Down
             if (x < Fields.GetLength(0) - 1)
                 neighbours.Add(Fields[x + 1, y]);
+
+            // Left
+            if (y > 0)
+                neighbours.Add(Fields[x, y - 1]);
+
+            // Right
+            if (y < Fields.GetLength(1) - 1)
+                neighbours.Add(Fields[x, y + 1]);
 
             return neighbours;
         }
@@ -101,33 +101,26 @@ namespace TTC
                 {
                     Field nextField = null;
 
-                foreach (var nextDir in validDirections)
-                {
-                    Field? nextField = null;
+                    switch (nextDir)
+                    {
+                        case Directions.UP:
+                            nextField = Fields[current.GetX(), current.GetY() - 1];
+                            break;
 
-                    if (nextDir == Directions.UP)
-                    {
-                        // Felfelé az Y csökken
-                        nextField = GetField(current.GetX(), current.GetY() - 1);
-                    }
-                    else if (nextDir == Directions.DOWN)
-                    {
-                        // Lefelé az Y nő
-                        nextField = GetField(current.GetX(), current.GetY() + 1);
-                    }
-                    else if (nextDir == Directions.LEFT)
-                    {
-                        // Balra az X csökken
-                        nextField = GetField(current.GetX() - 1, current.GetY());
-                    }
-                    else
-                    {
-                        // Jobbra az X nő
-                        nextField = GetField(current.GetX() + 1, current.GetY());
+                        case Directions.DOWN:
+                            nextField = Fields[current.GetX(), current.GetY() + 1];
+                            break;
+
+                        case Directions.LEFT:
+                            nextField = Fields[current.GetX() - 1, current.GetY()];
+                            break;
+
+                        case Directions.RIGHT:
+                            nextField = Fields[current.GetX() + 1, current.GetY()];
+                            break;
                     }
 
-                    // Ha a GetField null-t adott (mert lelóg a pályáról), 
-                    // vagy nincs rajta út, akkor megyünk tovább
+                    // Bounds + road check
                     if (nextField?.Content is not Road)
                         continue;
 
