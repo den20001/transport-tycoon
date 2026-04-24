@@ -20,19 +20,16 @@ test-job:
     - echo "Belépés KÖZVETLENÜL a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - dotnet add package coverlet.collector
-    
-    - echo "Egységtesztek futtatása és lefedettség mérése (DEBUG módban)..."
-    - dotnet test --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
-    
-    - echo "Létrejött XML fájlok keresése (hibakereséshez):"
-    - find ./TestResults -name "*.xml"
-    
-    - echo "HTML Riport generálása..."
+    - echo "A hivatalos mérőeszközök telepítése a szerverre..."
+    - dotnet tool install -g dotnet-coverage
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"./TestResults/**/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
+    - echo "Egységtesztek futtatása és lefedettség mérése..."
+    - dotnet-coverage collect "dotnet test" -f cobertura -o ./TestResults/coverage.cobertura.xml
+    
+    - echo "HTML Riport generálása..."
+    - reportgenerator -reports:"./TestResults/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
@@ -42,4 +39,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: TTC/TTC_MAIN/TTC_Test/TestResults/*/coverage.cobertura.xml
+        path: TTC/TTC_MAIN/TTC_Test/TestResults/coverage.cobertura.xml
