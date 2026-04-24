@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -375,28 +375,52 @@ namespace TTC
 
                 ForestGrew?.Invoke(this, targetField);
 
-                UpdateRoadConnections(GameMap);
-                UpdateVehicleRoutes();
+                RefreshRoadState(GameMap);
             }
         }
 
         public void DeleteRoadAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
-            if (targetField.Content is Road r && r.IsStop) {
+
+            //Nem engedem ezeket törölni
+            if(targetField?.Content == null || targetField?.Content is City || targetField?.Content is Factory)
+            {
+                return;
+            }
+            if(targetField?.Content is Road r11)
+            {
+                if (r11.IsCityRoad)
+                {
+                    return;
+                }
+            }
+
+            //pénzbe kerül
+            if (!TryPayCost(100))
+                return;
+
+            if (targetField?.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
                 return;
             }
 
+            //Ha közlámpa van az adott mezőn
+            if (GameMap.GetField(x, y)?.Content is Road r5 && r5.HasTrafficLight)
+            { 
+                DeleteTrafficLightAt(x, y);
+                return;
+            }
+
             //Ha city road, akkor nem csinálunk vele semmit
-            if (targetField.Content is Road r6 && r6.IsCityRoad)
+            if (targetField?.Content is Road r6 && r6.IsCityRoad)
                 return;
 
             //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
-            if (GameMap.GetField(x - 1, y) is not null && x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
-            if (GameMap.GetField(x, y - 1) is not null && y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
-            if (GameMap.GetField(x + 1, y) is not null && x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
-            if (GameMap.GetField(x, y + 1) is not null && y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
+            if (x > 0 && GameMap.GetField(x-1,y)?.Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
+            if (y > 0 && GameMap.GetField(x, y-1)?.Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
+            if (x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y)?.Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
+            if (y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1)?.Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
 
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
@@ -420,24 +444,68 @@ namespace TTC
             {
                 targetField.Content = null;
 
-                UpdateRoadConnections(GameMap);
-                UpdateVehicleRoutes();
+                RefreshRoadState(GameMap);
             }
         }
+
+        private void DeleteTrafficLightAt(int x, int y)
+        {
+            Field? targetField = GameMap.GetField(x, y);
+            if (targetField?.Content is Road r10 && r10.HasTrafficLight)
+            {
+                r10.HasTrafficLight = false;
+                r10.SetTrafficLight(null);
+            }
+
+        }
+
         public void BuildStopAt(int x, int y){
             Field? targetField = GameMap.GetField(x, y);
-            //Ha city road, akkor nem csinálunk vele semmit
-            if (targetField.Content is Road r6 && r6.IsCityRoad)
+
+            if (targetField == null)
                 return;
-            if (targetField.Content is Road r && !r.IsStop/* && targetField.referenceMapObject is not null*/)
+
+            var field = targetField?.Content;
+            bool buildableNextTo = false;
+
+            if (field is Road r6 && r6.IsCityRoad)
+                return;
+            if (field is Road r7 && r7.IsStop)
+                return;
+            if (field is City || field is Factory)
+                return;
+            if (field is Road r8 && targetField != null)
             {
-                r.IsStop = true;
+                var neighbours = GameMap.GetNeighbours(targetField);
+
+                foreach(var n in neighbours)
+                {
+                    if (n.Content is Road r && r.IsCityRoad)
+                        buildableNextTo = true;
+                    if (n.Content is City)
+                        buildableNextTo = true;
+                    if (n.Content is Factory)
+                        buildableNextTo = true;
+                }
             }
+            if(field is Road r9 && buildableNextTo)
+            {
+                var directions = r9.GetAvailableDirections();
+                if (directions.Count > 2)
+                    return;
+                else if (directions.Count < 2)
+                    return;
+                if(directions[0] != GetOppositeDirection(directions[1]))
+                    return;
+                r9.IsStop = true;
+                if (!TryPayCost(100))
+                    return;
+            }            
         }
         public void DeleteStopAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
-            if (targetField.Content is Road r && r.IsStop)
+            if (targetField?.Content is Road r && r.IsStop)
             {
                 r.IsStop = false;
             }
@@ -557,6 +625,15 @@ namespace TTC
             // Városok és Ipar frissítése ITT EZT ÁT KELL ÍRNI, HOGY MŰKÖDJÖN AZ ÚJ STRUCTURE-REL
             //foreach(var city in GameMap.Cities) city.Update(deltaTime);
 
+            //Minden TrafficLight változtatása
+            foreach (var field in GameMap.Fields)
+            {
+                if (field?.Content is Road road)
+                {
+                    road.TrafficLight?.Update(deltaTime);
+                }
+            }
+
             // Járművek mozgatása
             foreach (var vehicle in PlayerVehicles.OwnedVehicles)
             {
@@ -576,7 +653,7 @@ namespace TTC
             {
                 _forestUpdateTimer -= 6.0;
                 UpdateForests();
-            }
+            }            
 
             GameAdvanced?.Invoke(this, deltaTime);
         }
@@ -687,7 +764,13 @@ namespace TTC
 
             field.ChangeHeight(+1);
 
-            var changes = ResolveTerrain(field);
+            var (changes, IsCity) = ResolveTerrain(field);
+
+            if (IsCity)
+            {
+                field.ChangeHeight(-1);
+                return;
+            }
 
             double cost = CalculateTerraformCost(changes);
 
@@ -699,10 +782,7 @@ namespace TTC
 
             ApplyChanges(changes);
 
-            CalculateSlopes(GameMap);
-            RemoveInvalidRoads(GameMap);
-            UpdateRoadConnections(GameMap);
-            UpdateVehicleRoutes();
+            RefreshRoadState(GameMap);
         }
         public void TerraformingDownAt(int x, int y)
         {
@@ -713,7 +793,12 @@ namespace TTC
 
             field.ChangeHeight(-1);
 
-            var changes = ResolveTerrain(field);
+            var (changes, IsCity) = ResolveTerrain(field);
+            if (IsCity)
+            {
+                field.ChangeHeight(+1);
+                return;
+            }
 
             double cost = CalculateTerraformCost(changes);
 
@@ -725,18 +810,16 @@ namespace TTC
 
             ApplyChanges(changes);
 
-            CalculateSlopes(GameMap);
-            RemoveInvalidRoads(GameMap);
-            UpdateRoadConnections(GameMap);
-            UpdateVehicleRoutes();
+            RefreshRoadState(GameMap);
         }
 
-        private Dictionary<Field, int> ResolveTerrain(Field start)
+        private (Dictionary<Field, int>, bool) ResolveTerrain(Field start)
         {
             Queue<Field> queue = new();
             HashSet<Field> visited = new();
 
             Dictionary<Field,int> changes = new();
+            bool IsCity = false;
 
             queue.Enqueue(start);
             visited.Add(start);
@@ -749,8 +832,11 @@ namespace TTC
                 {
                     int currentHeight = current.Height;
 
+                    if (n.Content is Factory || n.Content is City || (n.Content is Road road && road.IsCityRoad))
+                        IsCity = true;
+
                     if (changes.ContainsKey(current))
-                        currentHeight += changes[current];
+                    currentHeight += changes[current];
 
                     int neighbourHeight = n.Height;
 
@@ -778,6 +864,10 @@ namespace TTC
                         queue.Enqueue(n);
                 }
             }
+            if (IsCity)
+            {
+                return (changes, IsCity);
+            }
 
             foreach (var key in changes.Keys.ToList())
             {
@@ -793,7 +883,7 @@ namespace TTC
                     changes[key] = 8 - field.Height;
             }
 
-            return changes;
+            return (changes,IsCity);
         }
         private double CalculateTerraformCost(Dictionary<Field, int> changes)
         {
@@ -849,6 +939,90 @@ namespace TTC
             {
                 UpdateVehicleRoutes();
             }
+        }
+
+        public TrafficLight? TrafficLightAt(int x, int y)
+        {
+            var field = GameMap.GetField(x, y);
+            if (field?.Content is not Road road)
+                return null;
+
+            //városba nem lehet rakni
+            if (road.IsCityRoad)
+                return null;
+
+            var directions = road.GetAvailableDirections();
+
+            if (directions.Count < 3)
+                return null;
+
+            if (road.TrafficLight == null)
+            {
+                if (!TryPayCost(100))
+                {
+                    return null;
+                }
+                var light = new TrafficLight(directions);
+                road.SetTrafficLight(light);
+                road.HasTrafficLight = true;
+                return null;
+            }
+            else
+            {
+                return road.TrafficLight;
+            }
+        }
+
+        private void RefreshRoadState(Map map)
+        {
+            CalculateSlopes(map);
+            RemoveInvalidRoads(map);
+            UpdateRoadConnections(map);
+
+            UpdateTrafficLights(map);
+            UpdateVehicleRoutes();
+        }
+
+        private void UpdateTrafficLights(Map map)
+        {
+            foreach(var field in map.Fields)
+            {
+                if (field?.Content is not Road road)
+                    continue;
+
+                var directions = road.GetAvailableDirections();
+
+                if (directions.Count < 3)
+                {
+                    road.SetTrafficLight(null);
+                    continue;
+                }
+
+                if (road.TrafficLight != null)
+                {
+                    UpdateTrafficLightDirection(road, directions);
+                }
+            }
+        }
+
+        private void UpdateTrafficLightDirection(Road road, List<Directions> newDirs)
+        {
+            var light = road.TrafficLight!;
+
+            if (light == null || lightDirectionsChanged(light, newDirs))
+            {
+                var newLight = new TrafficLight(newDirs);
+                road.SetTrafficLight(newLight);
+            }
+        }
+        private bool lightDirectionsChanged(TrafficLight light, List<Directions> newDirs)
+        {
+            var current = light.GetAllowedDirections();
+
+            if (current.Count != newDirs.Count)
+                return true;
+
+            return !current.All(d => newDirs.Contains(d));
         }
     }
 }

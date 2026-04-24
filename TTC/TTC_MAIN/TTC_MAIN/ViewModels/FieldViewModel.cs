@@ -1,9 +1,10 @@
-﻿using Avalonia.Media.Imaging;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -20,6 +21,8 @@ namespace TTC_MAIN.ViewModels
         public Bitmap? VehicleImage => GetVehicleImage();
         
         
+
+        public Bitmap? TrafficLightImage => GetTrafficLightImage();        
 
         public FieldViewModel(Field field)
         {
@@ -158,6 +161,7 @@ namespace TTC_MAIN.ViewModels
 
             return null;
         }
+<<<<<<< TTC/TTC_MAIN/TTC_MAIN/ViewModels/FieldViewModel.cs
         private Bitmap? GetVehicleImage()
         {
             if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) return GetCachedImage("$Assets/empty.png");
@@ -232,6 +236,23 @@ namespace TTC_MAIN.ViewModels
                 
             }
             return GetCachedImage("$Assets/empty.png");
+=======
+
+        private Bitmap? GetTrafficLightImage()
+        {
+            if (_field.Content is not Road road || road.TrafficLight == null)
+                return null;
+
+            var dir = road.TrafficLight.CurrentGreen;
+
+            switch (dir)
+            {
+                case Directions.UP: return GetCachedImage("Assets/Map/lights/Traffic_Light_Up.png");
+                case Directions.DOWN: return GetCachedImage("Assets/Map/lights/Traffic_Light_Down.png");
+                case Directions.RIGHT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Right.png");
+                case Directions.LEFT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Left.png");
+                default: return null;
+            }
         }
 
         public void UpdateImage()
@@ -239,6 +260,7 @@ namespace TTC_MAIN.ViewModels
             OnPropertyChanged(nameof(BaseImage));
             OnPropertyChanged(nameof(OverlayImage));
             OnPropertyChanged(nameof(VehicleImage));
+            OnPropertyChanged(nameof(TrafficLightImage));
         }
     }
 }

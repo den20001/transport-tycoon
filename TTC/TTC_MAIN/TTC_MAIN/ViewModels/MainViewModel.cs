@@ -16,15 +16,10 @@ public enum ToolMode
     BuildRoad,
     BuildStop,
     Bulldozer,
+    TrafficLight,
     TerraformerUp,
     TerraformerDown,
     RouteSelect
-}
-
-public enum PointerType
-{
-    Left,
-    Right
 }
 
 public partial class MainViewModel : ViewModelBase
@@ -37,6 +32,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsRoadToolActive => ActiveTool == ToolMode.BuildRoad;
     public bool IsStopToolActive => ActiveTool == ToolMode.BuildStop;
     public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
+    public bool IsTrafficLightToolActive => ActiveTool == ToolMode.TrafficLight;
     public bool IsTerraformerUpToolActive => ActiveTool == ToolMode.TerraformerUp;
     public bool IsTerraformerDownToolActive => ActiveTool == ToolMode.TerraformerDown;
 
@@ -81,6 +77,16 @@ public partial class MainViewModel : ViewModelBase
         }
     }
     public bool IsVehicleSelected => SelectedVehicle is not null;
+
+    private GameSpeed _previousSpeed;
+
+    [ObservableProperty]
+    private bool _isTrafficLightEditorOpen;
+
+    public TrafficLight? SelectedTrafficLight { get; set; }
+
+    public ObservableCollection<TrafficLightDirectionVM> SelectedTrafficLightDirections { get; }
+    = new();
 
     [ObservableProperty]
     private double _mapWidth;
@@ -153,6 +159,7 @@ public partial class MainViewModel : ViewModelBase
             case "Road": ActiveTool = ToolMode.BuildRoad; break;
             case "Stop": ActiveTool = ToolMode.BuildStop; break;
             case "Bulldozer": ActiveTool = ToolMode.Bulldozer; break;
+            case "TrafficLight": ActiveTool = ToolMode.TrafficLight; break;
             case "TerraformerUp": ActiveTool = ToolMode.TerraformerUp; break;
             case "TerraformerDown": ActiveTool = ToolMode.TerraformerDown; break;
             default: ActiveTool = ToolMode.None; break;
@@ -175,6 +182,22 @@ public partial class MainViewModel : ViewModelBase
         else if (ActiveTool == ToolMode.Bulldozer)
         {
             _engine.DeleteRoadAt(clickedField.X, clickedField.Y);
+        }
+        else if (ActiveTool == ToolMode.TrafficLight)
+        {
+            var field = _engine.GameMap.GetField(clickedField.LogicalX, clickedField.LogicalY);
+
+            if (field?.Content is Road road)
+            {
+                if (road.TrafficLight != null)
+                {
+                    OpenTrafficLightEditor(road.TrafficLight);
+                }
+                else
+                {
+                    _engine.TrafficLightAt(clickedField.LogicalX, clickedField.LogicalY);
+                }
+            }
         }
         else if (ActiveTool == ToolMode.TerraformerUp)
         {
@@ -204,6 +227,44 @@ public partial class MainViewModel : ViewModelBase
         {
             fieldVm.UpdateImage();
         }
+    }
+
+    private void OpenTrafficLightEditor(TrafficLight light)
+    {
+        SelectedTrafficLight = light;
+        SelectedTrafficLightDirections.Clear();
+
+        foreach (var dir in light.GetAllowedDirections())
+        {
+            SelectedTrafficLightDirections.Add(new TrafficLightDirectionVM
+            {
+                Direction = dir,
+                Interval = light.GetInterval(dir)
+            });
+        }
+        _previousSpeed = _engine.CurrentSpeed;
+        _engine.Stop(); // pause
+        IsTrafficLightEditorOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseTrafficLightEditor()
+    {
+        IsTrafficLightEditorOpen = false;
+        _engine.SetSpeed((int) _previousSpeed); // resume
+    }
+
+    [RelayCommand]
+    private void SaveTrafficLight()
+    {
+        if (SelectedTrafficLight == null) return;
+
+        foreach (var item in SelectedTrafficLightDirections)
+        {
+            SelectedTrafficLight.ChangeInterval(item.Direction, item.Interval);
+        }
+
+        CloseTrafficLightEditor();
     }
 
     [RelayCommand]
@@ -298,6 +359,12 @@ public partial class MainViewModel : ViewModelBase
 
             CurrentBalance = _engine.Economy.Balance;
 
+            //Lámpák változtatása
+            foreach (var fieldVM in MapFields)
+            {
+                fieldVM.UpdateImage();
+            }
+
             // TODO: járművek mozgatásának frissítése itt
         });
     }
@@ -322,6 +389,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsRoadToolActive));
         OnPropertyChanged(nameof(IsStopToolActive));
         OnPropertyChanged(nameof(IsBulldozerToolActive));
+        OnPropertyChanged(nameof(IsTrafficLightToolActive));
         OnPropertyChanged(nameof(IsTerraformerUpToolActive));
         OnPropertyChanged(nameof(IsTerraformerDownToolActive));
     }
