@@ -9,7 +9,7 @@ stages:
 build-job:
   stage: build
   script:
-    - echo "C# projekt fordítása folyamatban...""
+    - echo "C# projekt fordítása folyamatban..."
     - dotnet build --configuration Release
 
 # 2. Lépés: A tesztek futtatása
