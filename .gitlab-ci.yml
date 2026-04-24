@@ -20,15 +20,15 @@ test-job:
     - echo "Belépés KÖZVETLENÜL a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - echo "A hivatalos mérőeszközök telepítése a szerverre..."
-    - dotnet tool install -g dotnet-coverage
+    - dotnet add package coverlet.msbuild
+    
+    - echo "Egységtesztek futtatása és lefedettség mérése (DEBUG módban)..."
+    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura /p:CoverletOutput="./TestResults/coverage.cobertura.xml"
+    
+    - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet-coverage collect "dotnet test" -f cobertura -o ./TestResults/coverage.cobertura.xml
-    
-    - echo "HTML Riport generálása..."
     - reportgenerator -reports:"./TestResults/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
 
