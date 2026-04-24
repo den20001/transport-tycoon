@@ -17,7 +17,8 @@ public enum ToolMode
     BuildStop,
     Bulldozer,
     TerraformerUp,
-    TerraformerDown
+    TerraformerDown,
+    RouteSelect
 }
 
 public enum PointerType
@@ -57,6 +58,28 @@ public partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsVehicleSelected));
         }
     }
+    private bool _isButtonPanelVisible = true;
+    public bool IsButtonPanelVisible
+    {
+        get
+        {
+            return _isButtonPanelVisible;
+        }
+        set
+        {
+            _isButtonPanelVisible= value;
+            OnPropertyChanged(nameof(IsButtonPanelVisible));
+            OnPropertyChanged(nameof(IsRouteSelectionPanelVisible));
+
+        }
+    }
+    public bool IsRouteSelectionPanelVisible
+    {
+        get
+        {
+            return !IsButtonPanelVisible;
+        }
+    }
     public bool IsVehicleSelected => SelectedVehicle is not null;
 
     [ObservableProperty]
@@ -88,6 +111,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentBalance = _engine.Economy.Balance;
         _engine.GameAdvanced += Engine_GameAdvanced;
         _engine.ForestGrew += Engine_ForestGrew;
+        _engine.RouteDone += Engine_RouteDone;
 
         var fieldsArray = _engine.GameMap.Fields;
         MapWidth = fieldsArray.GetLength(0) * CellSize;
@@ -104,6 +128,8 @@ public partial class MainViewModel : ViewModelBase
             }
         }
     }
+
+    
 
     // [RelayCommand] attribútum, a Viewben SetSpeedCommand-ként használható
     [RelayCommand]
@@ -158,8 +184,12 @@ public partial class MainViewModel : ViewModelBase
         {
             _engine.TerraformingDownAt(clickedField.X, clickedField.Y);
         }
+        else if (ActiveTool == ToolMode.RouteSelect)
+        {
+            _engine.RouteAt(clickedField.X, clickedField.Y);
+        }
 
-        CurrentBalance = _engine.Economy.Balance;
+            CurrentBalance = _engine.Economy.Balance;
         /* KISZEDTEM, MERT A TERRAFORMÁLÁSNÁL TÖBB DOLOG VÁLTOZIK MINT A KONKRÉT SZOMSZÉD
         var fieldsToUpdate = MapFields.Where(f =>
             Math.Abs(f.LogicalX - clickedField.LogicalX) <= 1 &&
@@ -188,6 +218,15 @@ public partial class MainViewModel : ViewModelBase
     {
         // TODO: A GameEngine állapotának kimentése (pl JSON)
         System.Diagnostics.Debug.WriteLine("Mentés folyamatban...");
+    }
+
+    [RelayCommand]
+    private void RouteSelection()
+    {
+        ActiveTool = ToolMode.RouteSelect;
+        ToggleGarage();
+        IsButtonPanelVisible = false;
+        _engine.NewRoute(SelectedVehicle.Item1);
     }
 
     [ObservableProperty]
@@ -228,13 +267,22 @@ public partial class MainViewModel : ViewModelBase
             }
         }
     }
-
+    [RelayCommand]
+    public void OnEscape()
+    {
+        if (IsGarageOpen)
+        {
+            ToggleGarage();
+        }
+        ActiveTool = ToolMode.None;
+        IsButtonPanelVisible = true;
+    }
     private void UpdateFleetDisplay()
     {
         FleetDisplay.Clear();
         foreach (var vehicle in _engine.PlayerVehicles.OwnedVehicles)
         {
-            FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle.GetType().Name} (Kapacitás: {vehicle.Capacity})"));
+            FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle.GetType().Name} (Kapacitás: {vehicle.IsInService})"));
         }
     }
 
@@ -262,6 +310,11 @@ public partial class MainViewModel : ViewModelBase
 
             fieldVm?.UpdateImage();
         });
+    }
+    private void Engine_RouteDone(object? sender, EventArgs e)
+    {
+        ActiveTool = ToolMode.None;
+        IsButtonPanelVisible = true;
     }
 
     partial void OnActiveToolChanged(ToolMode value)

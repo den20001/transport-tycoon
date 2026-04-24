@@ -77,14 +77,17 @@ namespace TTC
             var visited = new HashSet<(Field, Directions)>();
             var parent = new Dictionary<(Field, Directions), (Field, Directions)>();
 
-            queue.Enqueue((start, startDirection));
-            visited.Add((start, startDirection));
+            var startState = (start, startDirection);
+
+            queue.Enqueue(startState);
+            visited.Add(startState);
 
             while (queue.Count > 0)
             {
                 var (current, dir) = queue.Dequeue();
 
-                if (current == end)
+                // Compare by coordinates, not reference
+                if (current.GetX() == end.GetX() && current.GetY() == end.GetY())
                 {
                     return ReconstructPath(parent, (current, dir));
                 }
@@ -94,64 +97,64 @@ namespace TTC
 
                 var directions = road.GetAvailableDirections();
 
-                // Ne forduljunk vissza
-                var opposite = GameEngine.GetOppositeDirection(dir);
-                var validDirections = directions
-                    .Where(d => d != opposite)
-                    .ToList();
-
-                // Ha egyik irányba sem tudunk továbbhaladni, forduljunk vissza
-                if (validDirections.Count == 0)
+                foreach (var nextDir in directions)
                 {
-                    validDirections = directions.ToList();
-                }
+                    Field nextField = null;
 
-                foreach (var nextDir in validDirections)
-                {
-                    Field nextField;
-                    if (nextDir == Directions.UP) {
-                        nextField = Fields[current.GetX() - 1, current.GetY()];
-                    }
-                    else if (nextDir == Directions.DOWN) {
-                        nextField = Fields[current.GetX() + 1, current.GetY()];
-                    }
-                    else if (nextDir == Directions.LEFT) {
-                        nextField = Fields[current.GetX(), current.GetY() - 1];
-                    }
-                    else {
-                        nextField = Fields[current.GetX(), current.GetY() + 1];
+                    switch (nextDir)
+                    {
+                        case Directions.UP:
+                            nextField = Fields[current.GetX(), current.GetY() - 1];
+                            break;
+
+                        case Directions.DOWN:
+                            nextField = Fields[current.GetX(), current.GetY() + 1];
+                            break;
+
+                        case Directions.LEFT:
+                            nextField = Fields[current.GetX() - 1, current.GetY()];
+                            break;
+
+                        case Directions.RIGHT:
+                            nextField = Fields[current.GetX() + 1, current.GetY()];
+                            break;
                     }
 
+                    // Bounds + road check
                     if (nextField?.Content is not Road)
                         continue;
 
-                    var state = (nextField, nextDir);
+                    var nextState = (nextField, nextDir);
 
-                    if (visited.Contains(state))
+                    if (visited.Contains(nextState))
                         continue;
 
-                    visited.Add(state);
-                    parent[state] = (current, dir);
-                    queue.Enqueue(state);
+                    visited.Add(nextState);
+                    parent[nextState] = (current, dir);
+                    queue.Enqueue(nextState);
                 }
             }
 
-            return null; // nem található útvonal, adjunk vissza null-t
+            return null; // no route found
         }
-        private List<Field> ReconstructPath(Dictionary<(Field, Directions), (Field, Directions)> parent,(Field field, Directions dir) endState)
+        private List<Field> ReconstructPath(
+        Dictionary<(Field, Directions), (Field, Directions)> parent,
+        (Field field, Directions dir) endState)
         {
             var path = new List<Field>();
             var current = endState;
 
-            while (parent.ContainsKey(current))
+            while (true)
             {
                 path.Add(current.field);
+
+                if (!parent.ContainsKey(current))
+                    break;
+
                 current = parent[current];
             }
 
-            path.Add(current.field);
             path.Reverse();
-
             return path;
         }
     }

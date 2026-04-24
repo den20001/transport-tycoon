@@ -53,6 +53,9 @@
             <Setter Property="BorderBrush" Value="Red"/>
         </Style>
     </UserControl.Styles>
+	<UserControl.KeyBindings>
+		<KeyBinding Gesture="Escape" Command="{Binding EscapeCommand}"/>
+	</UserControl.KeyBindings>
 
   <Grid>
     <Grid.RowDefinitions>
@@ -108,7 +111,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <StackPanel Grid.Row="1" Background="#F2F2F2">
+    <StackPanel Grid.Row="1" Background="#F2F2F2" IsVisible="{Binding IsButtonPanelVisible}">
       
       <Border Background="Black" BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,5,0,5">
@@ -192,6 +195,18 @@
       </Border>
       
     </StackPanel>
+	  <StackPanel Grid.Row="1" Background="#F2F2F2" IsVisible="{Binding IsRouteSelectionPanelVisible}">
+
+		  <Border Background="Black" BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
+			  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,5,0,5">
+				  <TextBlock Foreground="White">
+					  Kattints megállókra, hogy megtervezd az autó útvonalát.
+					  Kattints a kiinduló megállóra, hogy befejezd az útvonalat.
+			      </TextBlock>
+		      </StackPanel>
+		  </Border>
+
+	  </StackPanel>
 
       <Grid Background="#CC000000" IsVisible="{Binding IsGarageOpen}" Grid.RowSpan="2">
         <Border Background="#2A2A2A" CornerRadius="10" Width="600" Height="450" 
@@ -219,13 +234,13 @@
 								 />
                     </StackPanel>
                 </Grid>
-				<Button Grid.Row="2" Content="Eladás" Command="{Binding ToggleGarageCommand}"
-                        HorizontalAlignment="Left" Background="Orange" Foreground="Black"
+				<Button Grid.Row="2" Content="Eladás" Command="{Binding SellVehicleCommand}"
+                        HorizontalAlignment="Left" Background="#FFA500" Foreground="Black"
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
 				<Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
                         HorizontalAlignment="Right" Background="#D32F2F" Foreground="White" 
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
-				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding ToggleGarageCommand}"
+				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding RouteSelectionCommand}"
                         HorizontalAlignment="Center" Background="White" Foreground="Black"
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
 			</Grid>

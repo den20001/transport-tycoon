@@ -30,13 +30,18 @@ namespace TTC
 
         public int currField { get; set; } //Stops[currField] a jelenlegi mező
         protected int fillLevel = 0;
-
         public readonly int Capacity;
         public readonly int MaintenanceCost;
         public readonly int MaintenanceInterval;
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
-
+        public int IsInService //Debug feature
+        {
+            get
+            {
+                return Route.Count;
+            }
+        }
         public Directions Heading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a LastHeading még nem.
         public Directions LastHeading { private set; get; } //Merre lépett legutóbb az autó, kanyarokban fontos
         //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
@@ -52,6 +57,7 @@ namespace TTC
         public List<Field> Route { get; set; } = new List<Field>();
         public List<Field> Stops { get; set; } = new List<Field>();
         public int NextStop { get; set; } //index in Stops
+        public int CurrStop { get; private set; }
 
         public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
         {
@@ -67,12 +73,17 @@ namespace TTC
         {
             currField = 0;
             currSpeed = 0;
+            CurrStop = 0;
+            NextStop = 0;
             this.Stops = Stops;
+            LastHeading = heading;
             Heading = heading;
+            RouteRequest?.Invoke(this, EventArgs.Empty);
         }
 
         public virtual void Move()//minden tickben meghívódik
         {
+            if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2) return;
             maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
@@ -80,6 +91,7 @@ namespace TTC
                 if (currField == Route.Count - 1)//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
                 {
                     stopped = true;
+                    CurrStop = NextStop;
                     RouteRequest?.Invoke(this, EventArgs.Empty);
                 }
             }

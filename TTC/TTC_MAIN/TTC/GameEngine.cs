@@ -23,6 +23,8 @@ namespace TTC
         private Stopwatch _stopwatch;
         private double _lastTickTime;
         private double _forestUpdateTimer = 0;
+        private List<Field>? selectedStops;
+        private Vehicle? selectedVehicle;
 
         public Map GameMap { get; private set; }
         public EconomyManager Economy { get; private set; }
@@ -31,6 +33,7 @@ namespace TTC
 
         public event EventHandler<double>? GameAdvanced;
         public event EventHandler<Field>? ForestGrew;
+        public event EventHandler? RouteDone;
 
         public GameEngine(string filename)
         {
@@ -439,6 +442,40 @@ namespace TTC
                 r.IsStop = false;
             }
         }
+        public void NewRoute(Vehicle v)
+        {
+            selectedVehicle = v;
+            selectedStops = new List<Field>();
+        }
+        public void RouteAt(int x, int y)
+        {
+            if (GameMap is null || GameMap.GetField(x, y) is null) return;
+            if (GameMap.GetField(x,y).Content is Road r && r.IsStop)
+            {
+                if (selectedStops is not null && selectedStops.Count > 0 && GameMap.GetField(x, y) == selectedStops[selectedStops.Count - 1]) return;
+                if (selectedStops.Count < 2)
+                {
+                    selectedStops.Add(GameMap.GetField(x, y));
+                }
+                else
+                {
+                    if (selectedStops[0] == GameMap.GetField(x, y))
+                    {
+                        Directions startheading = Directions.UP;
+                        if (r.GetAvailableDirections().Count != 0)
+                        {
+                            startheading = r.GetAvailableDirections()[0];
+                        }
+                        selectedVehicle.SpawnAt(selectedStops, startheading);
+                        RouteDone?.Invoke(this, EventArgs.Empty);
+                    }
+                    else
+                    {
+                        selectedStops.Add(GameMap.GetField(x, y));
+                    }
+                }
+            }
+        }
         private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
         {
             foreach(var v in PlayerVehicles.OwnedVehicles)
@@ -457,18 +494,24 @@ namespace TTC
                 if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
             }
             List<Field>? newRoute = null;
-            while (v.Stops[v.NextStop] != v.Stops[v.currField])
+            while (v.NextStop != v.CurrStop)
             {
-                newRoute = GameMap.FindRoute(v.Stops[v.currField], v.Stops[v.NextStop], v.Heading);
+                if (v.Route.Count != 0) newRoute = GameMap.FindRoute(v.Route[v.currField], v.Stops[v.NextStop], v.Heading);
+                else newRoute = GameMap.FindRoute(v.Stops[v.CurrStop], v.Stops[v.NextStop], v.Heading);
                 if (newRoute == null)
                 {
                     v.NextStop++;
                     if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
                 }
+                else
+                {
+                    break;
+                }
             }
             if (newRoute == null)
             {
-                //MoveToInactive(v);
+                v.Stops = new List<Field>();
+                v.Route = new List<Field>();
             }
             else
             {
@@ -522,7 +565,7 @@ namespace TTC
 
             // Economy (időszakos levonás) és jármű költségek
             Economy.Tick(deltaTime);
-            PlayerVehicles.PayMaintenance(deltaTime, Economy);
+            //PlayerVehicles.PayMaintenance(deltaTime, Economy);
 
             // 1 mp (1x sebességen) 10 játékbeli perc
             InGameHours += deltaTime * (10.0 / 60.0);
