@@ -1,4 +1,4 @@
-# A hivatalos Microsoft .NET 8 SDK image az Ubuntu helyett
+# A hivatalos Microsoft .NET 8 SDK image
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
@@ -10,12 +10,11 @@ build-job:
   stage: build
   script:
     - echo "C# projekt fordítása folyamatban..."
-    - dotnet build --configuration Release
+    - dotnet build TTC_MAIN.sln
 
 # 2. Lépés: A tesztek futtatása
 test-job:
   stage: test
   script:
     - echo "Egységtesztek (Unit Tests) futtatása..."
-    # Lefuttatja az összes tesztet a TTC_Test projektben
-    - dotnet test --configuration Release --logger "console;verbosity=detailed"
+    - dotnet test TTC_Test/TTC_Test.csproj --configuration Release --logger "console;verbosity=detailed"
