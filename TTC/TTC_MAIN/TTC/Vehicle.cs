@@ -13,33 +13,35 @@ namespace TTC
     {
         public abstract int LoadCargo(int amount, string type);
         public static event EventHandler? RouteRequest;
+        public static event EventHandler? VehicleUpdated;
+        private bool washere = false;
         public int X {
             get
             {
-                return Stops[currField].GetX();
+                return Route[currField].GetX();
             }
         }
         public int Y
         {
             get
             {
-                return Stops[currField].GetY();
+                return Route[currField].GetY();
             }
         }
         private int timeTillMaintenance;
 
-        public int currField { get; set; } //Stops[currField] a jelenlegi mező
+        public int currField { get; set; } //Route[currField] a jelenlegi mező
         protected int fillLevel = 0;
         public readonly int Capacity;
         public readonly int MaintenanceCost;
         public readonly int MaintenanceInterval;
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
-        public int IsInService //Debug feature
+        public string IsInService //Debug feature
         {
             get
             {
-                return Route.Count;
+                return currField.ToString()+"/"+Route.Count+"; "+ currSpeed.ToString() + "; "+washere.ToString();
             }
         }
         public Directions Heading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a LastHeading még nem.
@@ -79,36 +81,44 @@ namespace TTC
             LastHeading = heading;
             Heading = heading;
             RouteRequest?.Invoke(this, EventArgs.Empty);
+            VehicleUpdated?.Invoke(this, EventArgs.Empty);
+
         }
 
         public virtual void Move()//minden tickben meghívódik
         {
             if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2) return;
+            currSpeed++;
             maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
+            if (currField.Equals(Route.Count - 1))//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
+            {
+                washere = true;
+                stopped = true;
+                CurrStop = NextStop;
+
+                RouteRequest?.Invoke(this, EventArgs.Empty);
+                currField = 0;
+            }
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
                 maxSpeed = 500; //500 ticket várjon megállóban a jármű. 1x sebességen kb 8 mp, lehet állítani
-                if (currField == Route.Count - 1)//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
-                {
-                    stopped = true;
-                    CurrStop = NextStop;
-                    RouteRequest?.Invoke(this, EventArgs.Empty);
-                }
+
             }
-            else if (Stops[currField].Difference is not null)
+            else if (Route[currField].Difference is not null)
             {
                 maxSpeed = (int)(maxSpeed * 1.4f);//lejtőn 40%-ot lassul a jármü, de nem teszi ha már megállóban van
             }
             if (currSpeed < maxSpeed)
             {
-                currSpeed++;
+                
                 return;
             }
             else
             {
                 stopped = false;
+                currSpeed = 0;
             }
-            if (Stops[currField].GetX() + 1 == Stops[currField + 1].GetX() && Stops[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
+            if (Route[currField].GetX() + 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
             {
                 if (rr.GetAvailableDirections().Count == 2)//és ez az út kétirányú
                 {
@@ -127,7 +137,7 @@ namespace TTC
                 }
             }
             //------------------------------------------
-            else if (Stops[currField].GetX() - 1 == Stops[currField + 1].GetX() && Stops[currField + 1].Content is Road rl)
+            else if (Route[currField].GetX() - 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rl)
             {
                 if (rl.GetAvailableDirections().Count == 2)
                 {
@@ -146,11 +156,11 @@ namespace TTC
                 }
             }
             //------------------------------------------
-            else if (Stops[currField].GetY() - 1 == Stops[currField + 1].GetY() && Stops[currField + 1].Content is Road rd)
+            else if (Route[currField].GetY() - 1 == Route[currField + 1].GetY() && Route[currField + 1].Content is Road rd)
             {
                 if (rd.GetAvailableDirections().Count == 2)
                 {
-                    if (rd.GetAvailableDirections()[0] == Directions.UP)
+                    if (rd.GetAvailableDirections()[0] == Directions.DOWN)
                     {
                         if (!rd.IsPassable(rd.GetAvailableDirections()[1])) return;
                     }
@@ -161,11 +171,11 @@ namespace TTC
                 }
                 else //ha kereszteződés/zsákutca, az irány nem számít
                 {
-                    if (!rd.IsPassable(Directions.UP)) return;
+                    if (!rd.IsPassable(Directions.DOWN)) return;
                 }
             }
             //------------------------------------------
-            else if (Stops[currField].GetY() + 1 == Stops[currField + 1].GetY() && Stops[currField + 1].Content is Road ru)
+            else if (Route[currField].GetY() + 1 == Route[currField + 1].GetY() && Route[currField + 1].Content is Road ru)
             {
                 if (ru.GetAvailableDirections().Count == 2)
                 {
@@ -191,16 +201,18 @@ namespace TTC
              * 4 - Egyenes út
              * 5 - új útvonalat kaptunk, ezért előző mező nem elérhető, de nem feltétlen megálló tehát nem biztos egyenes az út
              */
-             //Route[currField+1] feltehető hogy létezik, és oldalszomszédos mező
 
-             if (Stops[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
+            //TODO: IsPassable beallitas
+             //Route[currField+1] feltehető hogy létezik, és oldalszomszédos mező
+             if (Route[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
              {
                 currField++;
                 LastHeading = Heading;
                 Heading = r.GetAvailableDirections()[0];
              }
-             else if (Stops[currField + 1].Content is Road r2 && r2.GetAvailableDirections().Count == 2)//Egyenes, Kanyar (1, 4)
+             else if (Route[currField + 1].Content is Road r2 && r2.GetAvailableDirections().Count == 2)//Egyenes, Kanyar (1, 4)
              {
+                
                 currField++;
                 LastHeading = Heading;
                 List<Directions> temp = r2.GetAvailableDirections();
@@ -209,23 +221,24 @@ namespace TTC
              }
              else //keresztezodes es elindulas
              {
+                washere = true;
                 var tempLastHeading = Heading;
-                if (Stops[currField].X + 1 == Stops[currField + 1].X) //Jobbra kell menni
+                if (Route[currField].X + 1 == Route[currField + 1].X) //Jobbra kell menni
                 {
                     Heading = Directions.RIGHT;
                     currField++;
                 }
-                else if (Stops[currField].X - 1 == Stops[currField + 1].X) //Balra kell menni
+                else if (Route[currField].X - 1 == Route[currField + 1].X) //Balra kell menni
                 {
                     Heading = Directions.LEFT;
                     currField++;
                 }
-                else if (Stops[currField].Y + 1 == Stops[currField + 1].Y) //Fel kell menni
+                else if (Route[currField].Y - 1 == Route[currField + 1].Y) //Fel kell menni
                 {
                     Heading = Directions.UP;
                     currField++;
                 }
-                else if (Stops[currField].Y - 1 == Stops[currField + 1].Y) //Le kell menni
+                else if (Route[currField].Y + 1 == Route[currField + 1].Y) //Le kell menni
                 {
                     Heading = Directions.DOWN;
                     currField++;
@@ -235,6 +248,7 @@ namespace TTC
                     currField--; //ha zsákutcára frissül a mező amin az autó áll
                 }
             }
+            VehicleUpdated?.Invoke(this, EventArgs.Empty);
         }
 
         public int UnloadCargo(string type)
