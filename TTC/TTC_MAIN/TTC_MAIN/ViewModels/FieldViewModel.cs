@@ -18,12 +18,18 @@ namespace TTC_MAIN.ViewModels
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
         public Bitmap? VehicleImage => GetVehicleImage();
-
+        
         
 
         public FieldViewModel(Field field)
         {
             _field = field;
+            Vehicle.VehicleUpdated += Vehicle_Vehicleupdated;
+        }
+
+        private void Vehicle_Vehicleupdated(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(VehicleImage));
         }
 
         public int X => _field.GetX();
@@ -154,6 +160,7 @@ namespace TTC_MAIN.ViewModels
         }
         private Bitmap? GetVehicleImage()
         {
+            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) return GetCachedImage("$Assets/empty.png");
             foreach (var v in _engine.PlayerVehicles.OwnedVehicles)
             {
                 if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y) {
@@ -224,13 +231,14 @@ namespace TTC_MAIN.ViewModels
                 }
                 
             }
-            return GetCachedImage("$Assets/Vehicles/Bus_1/Bottom_Left.png");
+            return GetCachedImage("$Assets/empty.png");
         }
 
         public void UpdateImage()
         {
             OnPropertyChanged(nameof(BaseImage));
             OnPropertyChanged(nameof(OverlayImage));
+            OnPropertyChanged(nameof(VehicleImage));
         }
     }
 }
