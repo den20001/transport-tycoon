@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
@@ -13,11 +14,16 @@ namespace TTC
     {
         public abstract int LoadCargo(int amount, string type);
         public static event EventHandler? RouteRequest;
-        public static event EventHandler? VehicleUpdated;
-        private bool washere = false;
+        public static event EventHandler<VehicleUpdateEventArgs>? VehicleUpdated;
+        private int washere = 0;
+        private bool searchingforroute = false;
         public int X {
             get
             {
+                if (Route.Count == 0)
+                {
+                    return 0;
+                }
                 return Route[currField].GetX();
             }
         }
@@ -25,6 +31,10 @@ namespace TTC
         {
             get
             {
+                if (Route.Count == 0)
+                {
+                    return 0;
+                }
                 return Route[currField].GetY();
             }
         }
@@ -71,33 +81,38 @@ namespace TTC
             this.MaintenanceInterval = MaintenanceInterval;
         }
 
-        public void SpawnAt(List<Field> Stops, Directions heading)
+        public void SpawnAt(List<Field> Stops, Directions heading, int stopCount)
         {
-            currField = 0;
-            currSpeed = 0;
-            CurrStop = 0;
-            NextStop = 0;
-            this.Stops = Stops;
-            LastHeading = heading;
-            Heading = heading;
-            RouteRequest?.Invoke(this, EventArgs.Empty);
-            VehicleUpdated?.Invoke(this, EventArgs.Empty);
-
+            if (!searchingforroute) {
+                washere++;
+                searchingforroute = true;
+                CurrStop = stopCount;
+                NextStop = stopCount;
+                this.Stops = Stops;
+                LastHeading = heading;
+                Heading = heading;
+                RouteRequest?.Invoke(this, EventArgs.Empty);
+                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(this, X, Y, Route is not null && Route.Count != 0));
+                currSpeed = 0;
+                searchingforroute = false;
+            }
         }
 
         public virtual void Move()//minden tickben meghívódik
         {
-            if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2) return;
+            if (searchingforroute) return;
+            if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
+            {
+                return;
+            }
             currSpeed++;
             maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
             if (currField.Equals(Route.Count - 1))//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
             {
-                washere = true;
-                stopped = true;
                 CurrStop = NextStop;
-
-                RouteRequest?.Invoke(this, EventArgs.Empty);
-                currField = 0;
+                stopped = true;
+                SpawnAt(Stops, Heading, NextStop);
+                return;
             }
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
@@ -110,7 +125,6 @@ namespace TTC
             }
             if (currSpeed < maxSpeed)
             {
-                
                 return;
             }
             else
@@ -221,7 +235,6 @@ namespace TTC
              }
              else //keresztezodes es elindulas
              {
-                washere = true;
                 var tempLastHeading = Heading;
                 if (Route[currField].X + 1 == Route[currField + 1].X) //Jobbra kell menni
                 {
@@ -248,7 +261,7 @@ namespace TTC
                     currField--; //ha zsákutcára frissül a mező amin az autó áll
                 }
             }
-            VehicleUpdated?.Invoke(this, EventArgs.Empty);
+            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(this, X, Y, Route is not null && Route.Count != 0));
         }
 
         public int UnloadCargo(string type)
@@ -260,6 +273,20 @@ namespace TTC
                 return unloaded;
             }
             return 0;
+        }
+    }
+    public class VehicleUpdateEventArgs : EventArgs
+    {
+        public Vehicle Vehicle { get; }
+        public int X { get; }
+        public int Y { get; }
+        public bool visibility { get; }
+        public VehicleUpdateEventArgs(Vehicle vehicle, int x, int y, bool v)
+        {
+            Vehicle = vehicle;
+            X = x;
+            Y = y;
+            visibility = v;
         }
     }
 }

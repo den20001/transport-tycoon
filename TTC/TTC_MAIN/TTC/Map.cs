@@ -99,6 +99,8 @@ namespace TTC
 
                 foreach (var nextDir in directions)
                 {
+                    if (current == start && nextDir != startDirection)
+                        continue;
                     Field nextField = null;
 
                     switch (nextDir)
@@ -120,10 +122,11 @@ namespace TTC
                             break;
                     }
 
-                    // Bounds + road check
                     if (nextField?.Content is not Road)
                         continue;
-
+                    var nextRoad = nextField.Content as Road;
+                    if (!nextRoad.GetAvailableDirections().Contains(GameEngine.GetOppositeDirection(nextDir)))
+                        continue;
                     var nextState = (nextField, nextDir);
 
                     if (visited.Contains(nextState))

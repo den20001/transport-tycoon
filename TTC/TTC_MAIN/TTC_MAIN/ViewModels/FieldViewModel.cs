@@ -29,7 +29,10 @@ namespace TTC_MAIN.ViewModels
 
         private void Vehicle_Vehicleupdated(object? sender, EventArgs e)
         {
-            OnPropertyChanged(nameof(VehicleImage));
+            if (e is VehicleUpdateEventArgs args && args.X == X && args.Y == Y)
+            {
+                OnPropertyChanged(nameof(VehicleImage));
+            }
         }
 
         public int X => _field.GetX();
