@@ -426,6 +426,10 @@ namespace TTC
             }
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
+                if (v.Route.Count > v.currField && v.Route[v.currField] == targetField)
+                {
+                    return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
+                }
                 if (v.Stops.Contains(targetField))
                 {
                     while (v.Stops.Contains(targetField))
@@ -437,10 +441,6 @@ namespace TTC
                         v.Stops = new List<Field>();
                         v.Route = new List<Field>();
                     }
-                }
-                if (v.Stops[v.CurrStop] == targetField)
-                {
-                    return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
                 }
             }
         }

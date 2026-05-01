@@ -45,6 +45,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
     public bool IsSpeed4Active => _engine.CurrentSpeed == GameSpeed.SuperFast;
     private Tuple<Vehicle, string>? _selectedVehicle;
+    private int _resumeSpeed;
     public Tuple<Vehicle, string>? SelectedVehicle
     {
         get
@@ -138,6 +139,7 @@ public partial class MainViewModel : ViewModelBase
         if (int.TryParse(speedParam, out int speedMultiplier))
         {
             _engine.SetSpeed(speedMultiplier);
+            _resumeSpeed = speedMultiplier;
 
             OnPropertyChanged(nameof(IsPauseActive));
             OnPropertyChanged(nameof(IsStartActive));
@@ -223,6 +225,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void RouteSelection()
     {
+        _engine.Stop();
         ActiveTool = ToolMode.RouteSelect;
         ToggleGarage();
         IsButtonPanelVisible = false;
@@ -313,6 +316,7 @@ public partial class MainViewModel : ViewModelBase
     }
     private void Engine_RouteDone(object? sender, EventArgs e)
     {
+        _engine.SetSpeed(_resumeSpeed);
         ActiveTool = ToolMode.None;
         IsButtonPanelVisible = true;
     }

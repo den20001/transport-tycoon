@@ -18,11 +18,11 @@ namespace TTC_MAIN.ViewModels
         private const int CellSize = 40; // px
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
-        public Bitmap? VehicleImage => _vehicleImage;
-        public Bitmap? VehicleImage2 => _vehicleImage2;
+        public Bitmap? VehicleImage => _vehicleImage.Item2;
+        public Bitmap? VehicleImage2 => _vehicleImage2.Item2;
 
-        private Bitmap? _vehicleImage;
-        private Bitmap? _vehicleImage2;
+        private Tuple<Vehicle?, Bitmap?> _vehicleImage = new Tuple<Vehicle?, Bitmap?>(null, null);
+        private Tuple<Vehicle?, Bitmap?> _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(null, null);
 
 
         public FieldViewModel(Field field)
@@ -33,28 +33,75 @@ namespace TTC_MAIN.ViewModels
 
         private void Vehicle_VehicleUpdated(object? sender, EventArgs e)
         {
-            if (e is VehicleUpdateEventArgs args && (!args.visibility || (args.X == X && args.Y == Y) || (args.X == X+1 && args.Y == Y) || (args.X == X-1 && args.Y == Y) || (args.X == X && args.Y == Y+1) || (args.X == X && args.Y == Y-1)))
-            //ha eltűnt jármű minden mezőt frissítsünk, mivel Route és/vagy Stops nélkül nem tudhatjuk melyik mezőn áll
-            //ha mozog, akkor frissítjük az aktuális mezőt és a környező 4 mezőt is, mivel ott el kell tüntetni a járművet
+            var v = sender as Vehicle;
+            var args = e as VehicleUpdateEventArgs;
+            if (v is null) return;
+            if (!args.visibility) //ha nem látható a jármű, eltávolítjuk a képét
             {
-                //kiüríteni a mezőt, ha már nincs jármű rajta
-                if (sender is Vehicle a && (a.X != X || a.Y != Y))
+                if (_vehicleImage.Item1 == v)
                 {
-                    _vehicleImage = GetVehicleImage(a);
-                    _vehicleImage2 = GetVehicleImage(a);
+                    _vehicleImage = new Tuple<Vehicle?, Bitmap?>(null, null);
+                    OnPropertyChanged(nameof(VehicleImage));
                 }
-
-                var v = sender as Vehicle;
-                //feltölt a mező ha van rajta jármű
-                if (_vehicleImage is null)
+                else if (_vehicleImage2.Item1 == v)
                 {
-                    _vehicleImage = GetVehicleImage(v);
-                }else if (_vehicleImage2 is null)  
-                {
-                    _vehicleImage2 = GetVehicleImage(v);
+                    _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(null, null);
+                    OnPropertyChanged(nameof(VehicleImage2));
                 }
-                OnPropertyChanged(nameof(VehicleImage));
-                OnPropertyChanged(nameof(VehicleImage2));
+            }
+            else if (args.X == X && args.Y == Y) //ha a jármű látható, és a jelenlegi mezőn van
+            {
+                Bitmap? img = GetVehicleImage(v);
+                if (img is not null)
+                {
+                    if (_vehicleImage.Item1 == v) //ha ez a jármű van az első képen, frissítjük a képét (lehet új irányba néz, stb...)
+                    {
+                        _vehicleImage = new Tuple<Vehicle?, Bitmap?>(v, img);
+                        OnPropertyChanged(nameof(VehicleImage));
+                    }
+                    else if (_vehicleImage2.Item1 == v) //ha ez a jármű van a második képen, frissítjük a képét (lehet új irányba néz, stb...)
+                    {
+                        _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(v, img);
+                        OnPropertyChanged(nameof(VehicleImage2));
+                    }
+                    else if (_vehicleImage.Item1 is null) //ha nincs első jármű, ide tesszük
+                    {
+                        _vehicleImage = new Tuple<Vehicle?, Bitmap?>(v, img);
+                        OnPropertyChanged(nameof(VehicleImage));
+                    }
+                    else if (_vehicleImage2.Item1 is null) //ha nincs második jármű, ide tesszük
+                    {
+                        _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(v, img);
+                        OnPropertyChanged(nameof(VehicleImage2));
+                    }
+                }
+                else
+                {
+                    // Ha nem kaptunk képet, de a járműnek láthatónak kell lennie, akkor valami hiba történt. Ekkor eltávolítjuk a jármű képét, ha az első vagy második képen van.
+                    if (_vehicleImage.Item1 == v)
+                    {
+                        _vehicleImage = new Tuple<Vehicle?, Bitmap?>(null, null);
+                        OnPropertyChanged(nameof(VehicleImage));
+                    }
+                    else if (_vehicleImage2.Item1 == v)
+                    {
+                        _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(null, null);
+                        OnPropertyChanged(nameof(VehicleImage2));
+                    }
+                }
+            }
+            else //jármű látható, de nem ezen a mezőn kell álljon, akkor eltávolítjuk
+            {
+                if (_vehicleImage.Item1 == v)
+                {
+                    _vehicleImage = new Tuple<Vehicle?, Bitmap?>(null, null);
+                    OnPropertyChanged(nameof(VehicleImage));
+                }
+                else if (_vehicleImage2.Item1 == v)
+                {
+                    _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(null, null);
+                    OnPropertyChanged(nameof(VehicleImage2));
+                }
             }
         }
 
