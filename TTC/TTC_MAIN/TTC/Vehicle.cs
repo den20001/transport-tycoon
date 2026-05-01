@@ -92,7 +92,7 @@ namespace TTC
                 LastHeading = heading;
                 Heading = heading;
                 RouteRequest?.Invoke(this, EventArgs.Empty);
-                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(this, X, Y, Route is not null && Route.Count != 0));
+                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
                 currSpeed = 0;
                 searchingforroute = false;
             }
@@ -103,6 +103,7 @@ namespace TTC
             if (searchingforroute) return;
             if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
             {
+                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
                 return;
             }
             currSpeed++;
@@ -235,33 +236,31 @@ namespace TTC
              }
              else //keresztezodes es elindulas
              {
+                LastHeading = Heading;
                 var tempLastHeading = Heading;
+                currField++;
                 if (Route[currField].X + 1 == Route[currField + 1].X) //Jobbra kell menni
                 {
                     Heading = Directions.RIGHT;
-                    currField++;
                 }
                 else if (Route[currField].X - 1 == Route[currField + 1].X) //Balra kell menni
                 {
                     Heading = Directions.LEFT;
-                    currField++;
                 }
                 else if (Route[currField].Y - 1 == Route[currField + 1].Y) //Fel kell menni
                 {
                     Heading = Directions.UP;
-                    currField++;
                 }
                 else if (Route[currField].Y + 1 == Route[currField + 1].Y) //Le kell menni
                 {
                     Heading = Directions.DOWN;
-                    currField++;
                 }
                 if (Heading == GameEngine.GetOppositeDirection(tempLastHeading))
                 {
                     currField--; //ha zsákutcára frissül a mező amin az autó áll
                 }
             }
-            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(this, X, Y, Route is not null && Route.Count != 0));
+            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
         }
 
         public int UnloadCargo(string type)
@@ -277,13 +276,11 @@ namespace TTC
     }
     public class VehicleUpdateEventArgs : EventArgs
     {
-        public Vehicle Vehicle { get; }
         public int X { get; }
         public int Y { get; }
         public bool visibility { get; }
-        public VehicleUpdateEventArgs(Vehicle vehicle, int x, int y, bool v)
+        public VehicleUpdateEventArgs(int x, int y, bool v)
         {
-            Vehicle = vehicle;
             X = x;
             Y = y;
             visibility = v;

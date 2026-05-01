@@ -88,6 +88,7 @@
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
 						<Image Source="{Binding VehicleImage}"/>
+                        <Image Source="{Binding VehicleImage2}"/>
 					</Grid>
                   
                 </Button>

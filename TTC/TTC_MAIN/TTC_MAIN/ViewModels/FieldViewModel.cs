@@ -19,23 +19,42 @@ namespace TTC_MAIN.ViewModels
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
         public Bitmap? VehicleImage => _vehicleImage;
+        public Bitmap? VehicleImage2 => _vehicleImage2;
 
         private Bitmap? _vehicleImage;
-        
+        private Bitmap? _vehicleImage2;
+
 
         public FieldViewModel(Field field)
         {
             _field = field;
-            Vehicle.VehicleUpdated += Vehicle_Vehicleupdated;
+            Vehicle.VehicleUpdated += Vehicle_VehicleUpdated;
         }
 
-        private void Vehicle_Vehicleupdated(object? sender, EventArgs e)
+        private void Vehicle_VehicleUpdated(object? sender, EventArgs e)
         {
-            if (e is VehicleUpdateEventArgs args && ((args.X == X && args.Y == Y) || (args.X == X+1 && args.Y == Y) || (args.X == X-1 && args.Y == Y) || (args.X == X && args.Y == Y+1) || (args.X == X && args.Y == Y-1)))
+            if (e is VehicleUpdateEventArgs args && (!args.visibility || (args.X == X && args.Y == Y) || (args.X == X+1 && args.Y == Y) || (args.X == X-1 && args.Y == Y) || (args.X == X && args.Y == Y+1) || (args.X == X && args.Y == Y-1)))
+            //ha eltűnt jármű minden mezőt frissítsünk, mivel Route és/vagy Stops nélkül nem tudhatjuk melyik mezőn áll
+            //ha mozog, akkor frissítjük az aktuális mezőt és a környező 4 mezőt is, mivel ott el kell tüntetni a járművet
             {
-                _vehicleImage = GetVehicleImage();
+                //kiüríteni a mezőt, ha már nincs jármű rajta
+                if (sender is Vehicle a && (a.X != X || a.Y != Y))
+                {
+                    _vehicleImage = GetVehicleImage(a);
+                    _vehicleImage2 = GetVehicleImage(a);
+                }
+
+                var v = sender as Vehicle;
+                //feltölt a mező ha van rajta jármű
+                if (_vehicleImage is null)
+                {
+                    _vehicleImage = GetVehicleImage(v);
+                }else if (_vehicleImage2 is null)  
+                {
+                    _vehicleImage2 = GetVehicleImage(v);
+                }
                 OnPropertyChanged(nameof(VehicleImage));
-                
+                OnPropertyChanged(nameof(VehicleImage2));
             }
         }
 
@@ -165,7 +184,7 @@ namespace TTC_MAIN.ViewModels
 
             return null;
         }
-        private Bitmap? GetVehicleImage()
+        private Bitmap? GetVehicleImage()//ha nem tudjuk melyik járművet kell frissíteni, pl ha változik a pálya, vagy mentés betöltésekor
         {
 
             if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) { return null; }
@@ -238,6 +257,81 @@ namespace TTC_MAIN.ViewModels
                     }
                 }
                 
+            }
+            return null;
+        }
+        private Bitmap? GetVehicleImage(Vehicle v)//Overload, ha tudjuk melyik járművet kell frissíteni, pl mozgás esetén
+        {
+            if (v is null) return GetVehicleImage();
+
+            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) { return null; }
+            if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y)
+            {
+                string v_name = "Bus_1";//Bus_1 jelenik meg ha valami hiba tortenik
+                if (v is Truck_Res1)
+                {
+                    v_name = "Truck_Resource_1";
+                }
+                if (v is Truck_Res2)
+                {
+                    v_name = "Truck_Resource_2";
+                }
+                if (v is Truck_Prod1)
+                {
+                    v_name = "Truck_Product_1";
+                }
+                if (v is Truck_Prod2)
+                {
+                    v_name = "Truck_Product_2";
+                }
+                if (v is Bus1)
+                {
+                    v_name = "Bus_1";
+                }
+                if (v is Bus2)
+                {
+                    v_name = "Bus_2";
+                }
+                switch (v.Heading)
+                {
+                    case Directions.LEFT:
+                        switch (v.LastHeading)
+                        {
+                            case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Left.png");
+                            case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                            case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Left.png");
+                            case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
+                        }
+                        break;
+                    case Directions.RIGHT:
+                        switch (v.LastHeading)
+                        {
+                            case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
+                            case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Right.png");
+                            case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                            case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Right.png");
+                        }
+                        break;
+                    case Directions.UP:
+                        switch (v.LastHeading)
+                        {
+                            case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                            case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
+                            case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Left.png");
+                            case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Right.png");
+                        }
+                        break;
+                    case Directions.DOWN:
+                        switch (v.LastHeading)
+                        {
+                            case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Left.png");
+                            case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Right.png");
+                            case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Down.png");
+                            case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Left.png");
+                        }
+                        break;
+                }
+
             }
             return null;
         }
