@@ -5,5 +5,5 @@ namespace TTC_MAIN.ViewModels;
 
 public class ViewModelBase : ObservableObject
 {
-    protected GameEngine _engine;
+    protected static GameEngine _engine;
 }

@@ -488,7 +488,7 @@ namespace TTC
         private void UpdateVehicleRoutes(Vehicle v) //Útvonal a következő megállóig.
         //Nem lehet az egész útvonalat egyben legenerálni, mivel nem feltételezhető, hogy az autó jelenlegi pozíciója rajta van ezen az útvonalon
         {
-            
+
             if (v.NextStop == v.CurrStop)
             {
                 v.NextStop++;
@@ -517,7 +517,6 @@ namespace TTC
             }
             else
             {
-                Economy.DeductCost(1);
                 v.Route = newRoute;
             }
         }
@@ -845,7 +844,6 @@ namespace TTC
         {
             if (sender is Vehicle v)
             {
-                Economy.DeductCost(1);
                 UpdateVehicleRoutes(v);
             }
             else

@@ -1,4 +1,5 @@
 ﻿using Avalonia.Media.Imaging;
+using Avalonia.Media.TextFormatting.Unicode;
 using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
@@ -17,8 +18,9 @@ namespace TTC_MAIN.ViewModels
         private const int CellSize = 40; // px
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
-        public Bitmap? VehicleImage => GetVehicleImage();
-        
+        public Bitmap? VehicleImage => _vehicleImage;
+
+        private Bitmap? _vehicleImage;
         
 
         public FieldViewModel(Field field)
@@ -29,9 +31,11 @@ namespace TTC_MAIN.ViewModels
 
         private void Vehicle_Vehicleupdated(object? sender, EventArgs e)
         {
-            if (e is VehicleUpdateEventArgs args && args.X == X && args.Y == Y)
+            if (e is VehicleUpdateEventArgs args && ((args.X == X && args.Y == Y) || (args.X == X+1 && args.Y == Y) || (args.X == X-1 && args.Y == Y) || (args.X == X && args.Y == Y+1) || (args.X == X && args.Y == Y-1)))
             {
+                _vehicleImage = GetVehicleImage();
                 OnPropertyChanged(nameof(VehicleImage));
+                
             }
         }
 
@@ -163,7 +167,8 @@ namespace TTC_MAIN.ViewModels
         }
         private Bitmap? GetVehicleImage()
         {
-            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) return GetCachedImage("$Assets/empty.png");
+
+            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) { return null; }
             foreach (var v in _engine.PlayerVehicles.OwnedVehicles)
             {
                 if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y) {
@@ -197,44 +202,44 @@ namespace TTC_MAIN.ViewModels
                         case Directions.LEFT:
                             switch (v.LastHeading)
                             {
-                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Left.png");
-                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
-                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Left.png");
-                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
+                                case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Left.png");
+                                case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Left.png");
+                                case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
                             }
                             break;
                         case Directions.RIGHT:
                             switch (v.LastHeading)
                             {
-                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
-                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Right.png");
-                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
-                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Right.png");
+                                case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
+                                case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Right.png");
+                                case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Right.png");
                             }
                             break;
                         case Directions.UP:
                             switch (v.LastHeading)
                             {
-                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Right.png");
-                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Up.png");
-                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Left.png");
-                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Right.png");
+                                case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Right.png");
+                                case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Up.png");
+                                case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Left.png");
+                                case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Right.png");
                             }
                             break;
                         case Directions.DOWN:
                             switch (v.LastHeading)
                             {
-                                case Directions.LEFT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Top_Left.png");
-                                case Directions.UP: return GetCachedImage($"$Assets/Vehicles/{v_name}/Right.png");
-                                case Directions.DOWN: return GetCachedImage($"$Assets/Vehicles/{v_name}/Down.png");
-                                case Directions.RIGHT: return GetCachedImage($"$Assets/Vehicles/{v_name}/Bottom_Left.png");
+                                case Directions.LEFT: return GetCachedImage($"Assets/Vehicles/{v_name}/Top_Left.png");
+                                case Directions.UP: return GetCachedImage($"Assets/Vehicles/{v_name}/Right.png");
+                                case Directions.DOWN: return GetCachedImage($"Assets/Vehicles/{v_name}/Down.png");
+                                case Directions.RIGHT: return GetCachedImage($"Assets/Vehicles/{v_name}/Bottom_Left.png");
                             }
                              break;
                     }
                 }
                 
             }
-            return GetCachedImage("$Assets/empty.png");
+            return null;
         }
 
         public void UpdateImage()
