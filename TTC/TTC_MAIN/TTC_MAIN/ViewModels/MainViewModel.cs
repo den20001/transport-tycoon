@@ -39,7 +39,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsBulldozerToolActive => ActiveTool == ToolMode.Bulldozer;
     public bool IsTerraformerUpToolActive => ActiveTool == ToolMode.TerraformerUp;
     public bool IsTerraformerDownToolActive => ActiveTool == ToolMode.TerraformerDown;
-    private readonly GameEngine _engine;
+
     public bool IsPauseActive => _engine.CurrentSpeed == GameSpeed.Pause;
     public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
     public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
