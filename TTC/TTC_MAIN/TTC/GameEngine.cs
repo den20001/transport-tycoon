@@ -119,7 +119,7 @@ namespace TTC
                             break;
 
                         case 'F':
-                            Factory factory = new Factory();
+                            Factory factory = new Factory();                            
                             currentField.Content = factory;
                             break;
 
@@ -137,6 +137,11 @@ namespace TTC
                     if(groupId != null)
                     {
                         int id = groupId.Value;
+
+                        if (currentField.Content is Factory fact)
+                        {
+                            fact.ID = id;                            
+                        }                        
 
                         if (!structures.ContainsKey(id))
                         {
@@ -184,12 +189,41 @@ namespace TTC
                 }
             }
 
+            AssignFactoryType(newMap);
+
             // slope számítás height alapján
             CalculateSlopes(newMap);
 
             UpdateRoadConnections(newMap);
 
             return newMap;
+        }
+
+        private void AssignFactoryType(Map map)
+        {
+            int width = map.Fields.GetLength(0);
+            int height = map.Fields.GetLength(1);
+            
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    Field current = map.Fields[x, y];
+
+                    if (current == null)
+                        continue;
+
+                    if (current.Content is null)
+                        continue;
+
+                    if (current.Content is Factory factor)
+                    {
+                        int typeF = factor.ID % 5;
+                        factor.SetType(typeF);
+                    }
+                }
+            }
         }
 
         private void CalculateSlopes(Map map)
