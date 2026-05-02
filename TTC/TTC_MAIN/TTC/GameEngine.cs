@@ -487,6 +487,7 @@ namespace TTC
         }
         private void UpdateVehicleRoutes(Vehicle v) //Útvonal a következő megállóig.
         //Nem lehet az egész útvonalat egyben legenerálni, mivel nem feltételezhető, hogy az autó jelenlegi pozíciója rajta van ezen az útvonalon
+        //tehát akárhol is van az autó-tól keressük az útvonalat a következő megállóig
         {
 
             if (v.NextStop == v.CurrStop)
@@ -509,16 +510,46 @@ namespace TTC
                     break;
                 }
             }
-            v.currField = 0;
             if (newRoute == null || newRoute.Count == 0)
             {
-                v.Stops = new List<Field>();
+                if (v.Route[v.currField].Content is Road r) {
+                    var ds = r.GetAvailableDirections();
+                    ds.Remove(v.Heading);
+                    foreach (var d in ds)
+                    {
+                        if (v.NextStop == v.CurrStop)
+                        {
+                            v.NextStop++;
+                            if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
+                        }
+                        while (v.NextStop != v.CurrStop)
+                        {
+                            if (v.Route is not null && v.Route.Count != 0) newRoute = GameMap.FindRoute(v.Route[v.currField], v.Stops[v.NextStop], d);
+                            else newRoute = GameMap.FindRoute(v.Stops[v.CurrStop], v.Stops[v.NextStop], d);
+                            if (newRoute is null)
+                            {
+                                v.NextStop++;
+                                if (v.NextStop >= v.Stops.Count) v.NextStop = 0;
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+                        if (newRoute is not null) break;
+                    }
+                }
+            }
+            if (newRoute is null || newRoute.Count == 0)
+            {
                 v.Route = new List<Field>();
+                v.Stops = new List<Field>();
             }
             else
             {
                 v.Route = newRoute;
             }
+            v.currField = 0;
         }
 
         public void Start()

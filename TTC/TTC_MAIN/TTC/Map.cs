@@ -45,37 +45,17 @@ namespace TTC
             return Fields[x, y];
         }
 
-        public List<Field> GetNeighbours(Field f)
-        {
-            List<Field> neighbours = new List<Field>();
-
-            int x = f.GetX();
-            int y = f.GetY();
-
-            // Up
-            if (x > 0)
-                neighbours.Add(Fields[x - 1, y]);
-
-            // Down
-            if (x < Fields.GetLength(0) - 1)
-                neighbours.Add(Fields[x + 1, y]);
-
-            // Left
-            if (y > 0)
-                neighbours.Add(Fields[x, y - 1]);
-
-            // Right
-            if (y < Fields.GetLength(1) - 1)
-                neighbours.Add(Fields[x, y + 1]);
-
-            return neighbours;
-        }
-
         public List<Field> FindRoute(Field start, Field end, Directions startDirection)
         {
             var queue = new Queue<(Field field, Directions dir)>();
             var visited = new HashSet<(Field, Directions)>();
             var parent = new Dictionary<(Field, Directions), (Field, Directions)>();
+
+            var startRoad = (Road)start.Content;
+
+            // Validate starting direction
+            if (!startRoad.GetAvailableDirections().Contains(startDirection))
+                return null;
 
             var startState = (start, startDirection);
 
@@ -84,81 +64,70 @@ namespace TTC
 
             while (queue.Count > 0)
             {
-                var (current, dir) = queue.Dequeue();
+                var (currentField, currentDir) = queue.Dequeue();
 
-                // Compare by coordinates, not reference
-                if (current.GetX() == end.GetX() && current.GetY() == end.GetY())
+                if (currentField == end)
                 {
-                    return ReconstructPath(parent, (current, dir));
-                }
+                    // Reconstruct path
+                    var path = new List<Field>();
+                    var state = (currentField, currentDir);
 
-                var road = current.Content as Road;
-                if (road == null) continue;
-
-                var directions = road.GetAvailableDirections();
-
-                foreach (var nextDir in directions)
-                {
-                    if (current == start && nextDir != startDirection)
-                        continue;
-                    Field nextField = null;
-
-                    switch (nextDir)
+                    while (true)
                     {
-                        case Directions.UP:
-                            nextField = Fields[current.GetX(), current.GetY() - 1];
+                        path.Add(state.Item1);
+
+                        if (state == startState)
                             break;
 
-                        case Directions.DOWN:
-                            nextField = Fields[current.GetX(), current.GetY() + 1];
-                            break;
-
-                        case Directions.LEFT:
-                            nextField = Fields[current.GetX() - 1, current.GetY()];
-                            break;
-
-                        case Directions.RIGHT:
-                            nextField = Fields[current.GetX() + 1, current.GetY()];
-                            break;
+                        state = parent[state];
                     }
 
-                    if (nextField?.Content is not Road)
+                    path.Reverse();
+                    return path;
+                }
+
+                var road = (Road)currentField.Content;
+
+                foreach (var nextDir in road.GetAvailableDirections())
+                {
+                    // U-turn logic
+                    bool isUTurn = nextDir == GameEngine.GetOppositeDirection(currentDir);
+                    bool allowUTurn = road.GetAvailableDirections().Count == 1;
+
+                    if (isUTurn && !allowUTurn)
                         continue;
-                    var nextRoad = nextField.Content as Road;
-                    if (!nextRoad.GetAvailableDirections().Contains(GameEngine.GetOppositeDirection(nextDir)))
+
+                    var neighbor = GetNeighbor(currentField, nextDir);
+
+                    if (neighbor?.Content is not Road)
                         continue;
-                    var nextState = (nextField, nextDir);
+
+                    var nextState = (neighbor, nextDir);
 
                     if (visited.Contains(nextState))
                         continue;
 
                     visited.Add(nextState);
-                    parent[nextState] = (current, dir);
+                    parent[nextState] = (currentField, currentDir);
                     queue.Enqueue(nextState);
                 }
             }
 
-            return null; // no route found
+            return null; // no path found
         }
-        private List<Field> ReconstructPath(
-        Dictionary<(Field, Directions), (Field, Directions)> parent,
-        (Field field, Directions dir) endState)
+        public Field? GetNeighbor(Field field, Directions dir)
         {
-            var path = new List<Field>();
-            var current = endState;
+            int x = field.X;
+            int y = field.Y;
 
-            while (true)
+            return dir switch
             {
-                path.Add(current.field);
-
-                if (!parent.ContainsKey(current))
-                    break;
-
-                current = parent[current];
-            }
-
-            path.Reverse();
-            return path;
+                Directions.UP => (y > 0) ? Fields[x, y - 1] : null,
+                Directions.DOWN => (y < Fields.GetLength(1) - 1) ? Fields[x, y + 1] : null,
+                Directions.LEFT => (x > 0) ? Fields[x - 1, y] : null,
+                Directions.RIGHT => (x < Fields.GetLength(0) - 1) ? Fields[x + 1, y] : null,
+                _ => null
+            };
         }
     }
 }
