@@ -597,7 +597,7 @@ namespace TTC
             // Járművek mozgatása
             foreach (var vehicle in PlayerVehicles.OwnedVehicles)
             {
-                vehicle.Move();
+                vehicle.Move(deltaTime);
             }
             // Economy (időszakos levonás) és jármű költségek
             Economy.Tick(deltaTime);

@@ -59,9 +59,9 @@ namespace TTC
         //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
         public int PurchasePrice { get; protected set; }
         private bool stopped = true;
-        protected int maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
-        private readonly int maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
-        private int currSpeed; //eltöltött idő jelenlegi mezőn
+        protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
+        private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
+        private double currSpeed; //eltöltött idő jelenlegi mezőn
 
         public string CargoType = "";
 
@@ -71,7 +71,7 @@ namespace TTC
         public int NextStop { get; set; } //index in Stops
         public int CurrStop { get; private set; }
 
-        public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
+        public Vehicle(double maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
         {
             this.maxSpeed = maxSpeed;
             maxSpeed_ref = maxSpeed;
@@ -98,7 +98,7 @@ namespace TTC
             }
         }
 
-        public virtual void Move()//minden tickben meghívódik
+        public virtual void Move(double deltatime)//minden tickben meghívódik
         {
             if (searchingforroute) { currSpeed++; return; }
             if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
@@ -106,7 +106,7 @@ namespace TTC
                 VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
                 return;
             }
-            currSpeed++;
+            currSpeed+=deltatime;
             maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
             if (currField.Equals(Route.Count - 1))//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
             {
@@ -117,7 +117,7 @@ namespace TTC
             }
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
-                maxSpeed = 500; //500 ticket várjon megállóban a jármű. 1x sebességen kb 8 mp, lehet állítani
+                maxSpeed = 5; //5 mp-t várjon megállóban a jármű
 
             }
             else if (Route[currField].Difference is not null)
