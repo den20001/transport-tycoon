@@ -100,7 +100,7 @@ namespace TTC
 
         public virtual void Move()//minden tickben meghívódik
         {
-            if (searchingforroute) return;
+            if (searchingforroute) { currSpeed++; return; }
             if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
             {
                 VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));

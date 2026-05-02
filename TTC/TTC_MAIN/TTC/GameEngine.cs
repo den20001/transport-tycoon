@@ -463,12 +463,16 @@ namespace TTC
                 {
                     if (selectedStops[0] == GameMap.GetField(x, y))
                     {
-                        Directions startheading = Directions.UP;
-                        if (r.GetAvailableDirections().Count != 0)
+                        Tuple<Directions, int> bestRoute = new Tuple<Directions, int>(Directions.UP, int.MaxValue);
+                        foreach (var d in r.GetAvailableDirections())
                         {
-                            startheading = r.GetAvailableDirections()[0];
+                            var route = GameMap.FindRoute(selectedStops[0], selectedStops[1], d);
+                            if (route != null && route.Count < bestRoute.Item2)
+                            {
+                                bestRoute = new Tuple<Directions, int>(d, route.Count);
+                            }
                         }
-                        selectedVehicle.SpawnAt(selectedStops, startheading, 0);
+                        selectedVehicle.SpawnAt(selectedStops, bestRoute.Item1, 0);
                         RouteDone?.Invoke(this, EventArgs.Empty);
                     }
                     else
