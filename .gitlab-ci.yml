@@ -1,34 +1,27 @@
-# A hivatalos Microsoft .NET 8 SDK image
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
   - build
   - test
 
-# 1. Lépés: A kód lefordítása
 build-job:
   stage: build
   script:
-    - echo "Belépés a kód mappájába..."
     - cd TTC/TTC_MAIN
     - dotnet build TTC_MAIN.sln --configuration Release
 
-# 2. Lépés: A tesztek futtatása és kódlefedettség mérése
 test-job:
   stage: test
   script:
-    - echo "Belépés a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - echo "Biztosítjuk a hivatalos mérőeszköz meglétét..."
     - dotnet add package coverlet.collector
     
     - echo "Egységtesztek futtatása és lefedettség mérése..."
     - dotnet test --collect:"XPlat Code Coverage"
     
+    - echo "Fájl kimentése a random mappából..."
     - cp TestResults/*/coverage.cobertura.xml ./coverage.cobertura.xml
-    
-    - echo "Fájl sikeresen áthelyezve!"
     
     - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
