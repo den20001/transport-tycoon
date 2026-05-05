@@ -9,7 +9,7 @@ namespace TTC
     public class TrafficLight
     {
         private List<Directions> AllowedDirections;
-        private Dictionary<Directions, double> Intervals;
+        private readonly Dictionary<Directions, double> Intervals;
 
         private int CurrentIndex = 0;
         private double Timer = 0;
@@ -54,6 +54,14 @@ namespace TTC
             {
                 Intervals[dir] = interval;
             }
+        }
+        public List<Directions> GetAllowedDirections()
+        {
+            return AllowedDirections;
+        }
+        public double GetInterval(Directions dir)
+        {
+            return Intervals[dir];
         }
     }
 }
