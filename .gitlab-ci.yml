@@ -17,18 +17,20 @@ test-job:
     - echo "Belépés KÖZVETLENÜL a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - echo "A bombabiztos mérőeszköz (Coverlet MSBuild) hozzáadása..."
     - dotnet add package coverlet.msbuild
     
     - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura /p:CoverletOutput="./TestResults/coverage.cobertura.xml"
+    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
+    
+    - echo "Létrejött fájlok ellenőrzése:"
+    - ls -la
     
     - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"./TestResults/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
-    - cat ./CoverageReport/Summary.txt
+    - reportgenerator -reports:"coverage.cobertura.xml" -targetdir:"CoverageReport" -reporttypes:"Html;TextSummary"
+    - cat CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
   artifacts:
@@ -37,4 +39,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: TTC/TTC_MAIN/TTC_Test/TestResults/coverage.cobertura.xml
+        path: TTC/TTC_MAIN/TTC_Test/coverage.cobertura.xml
