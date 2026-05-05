@@ -1,11 +1,9 @@
-# A hivatalos Microsoft .NET 8 SDK image
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
   - build
   - test
 
-# 1. Lépés: A kód lefordítása
 build-job:
   stage: build
   script:
@@ -13,26 +11,23 @@ build-job:
     - cd TTC/TTC_MAIN
     - dotnet build TTC_MAIN.sln --configuration Release
 
-# 2. Lépés: A tesztek futtatása és kódlefedettség mérése
 test-job:
   stage: test
   script:
     - echo "Belépés KÖZVETLENÜL a teszt mappába..."
     - cd TTC/TTC_MAIN/TTC_Test
     
+    - echo "A bombabiztos mérőeszköz (Coverlet MSBuild) hozzáadása..."
     - dotnet add package coverlet.msbuild
     
     - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
-    
-    - echo "Mappa tartalmának listázása (Látnunk kell a coverage.cobertura.xml fájlt!):"
-    - ls -la
+    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura /p:CoverletOutput="./TestResults/coverage.cobertura.xml"
     
     - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"./coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
+    - reportgenerator -reports:"./TestResults/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
@@ -42,4 +37,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: TTC/TTC_MAIN/TTC_Test/coverage.cobertura.xml
+        path: TTC/TTC_MAIN/TTC_Test/TestResults/coverage.cobertura.xml
