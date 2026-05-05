@@ -1,3 +1,4 @@
+# A hivatalos Microsoft .NET 8 SDK image
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
@@ -15,21 +16,20 @@ test-job:
   script:
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - echo "Egységtesztek futtatása a Microsoft NATÍV mérőeszközével..."
-    - dotnet test --collect "Code Coverage;Format=Cobertura"
+    - dotnet clean
     
-    - echo "A legenerált XML kikeresése és áthelyezése..."
-    - find ./TestResults -name "*.cobertura.xml" -exec cp {} ./coverage.cobertura.xml \;
+    - echo "Adding package coverlet.msbuild..."
+    - dotnet add package coverlet.msbuild
     
-    - echo "Ellenőrizzük, hogy sikerült-e a másolás:"
-    - ls -la | grep "coverage"
+    - echo "Testing..."
+    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
     
-    - echo "HTML Riport generálása..."
+    - echo "Generating report..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"coverage.cobertura.xml" -targetdir:"CoverageReport" -reporttypes:"Html;TextSummary"
-    - cat CoverageReport/Summary.txt
+    - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
+    - cat ./CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
   artifacts:
@@ -38,4 +38,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: TTC/TTC_MAIN/TTC_Test/coverage.cobertura.xml
+        path: '**/coverage.cobertura.xml'
