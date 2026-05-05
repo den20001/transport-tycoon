@@ -15,13 +15,14 @@ test-job:
   script:
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - dotnet add package coverlet.collector
+    - echo "Egységtesztek futtatása a Microsoft NATÍV mérőeszközével..."
+    - dotnet test --collect "Code Coverage;Format=Cobertura"
     
-    - echo "Egységtesztek futtatása és lefedettség mérése..."
-    - dotnet test --collect:"XPlat Code Coverage"
+    - echo "A legenerált XML kikeresése és áthelyezése..."
+    - find ./TestResults -name "*.cobertura.xml" -exec cp {} ./coverage.cobertura.xml \;
     
-    - echo "Fájl kimentése a random mappából..."
-    - cp TestResults/*/coverage.cobertura.xml ./coverage.cobertura.xml
+    - echo "Ellenőrizzük, hogy sikerült-e a másolás:"
+    - ls -la | grep "coverage"
     
     - echo "HTML Riport generálása..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
