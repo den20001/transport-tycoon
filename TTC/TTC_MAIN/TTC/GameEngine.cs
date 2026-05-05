@@ -382,6 +382,16 @@ namespace TTC
 
         public void DeleteRoadAt(int x, int y)
         {
+            foreach (var v in PlayerVehicles.OwnedVehicles)
+            {
+                if (v is not null && v.Route is not null && v.Route.Count != 0 && v.X == x && v.Y == y)
+                {
+                    v.Route = new List<Field>();
+                    v.Stops = new List<Field>();
+                }
+            }
+
+
             Field? targetField = GameMap.GetField(x, y);
             if (targetField.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
@@ -391,10 +401,9 @@ namespace TTC
             //Ha city road, akkor nem csinálunk vele semmit
             if (targetField.Content is Road r6 && r6.IsCityRoad)
                 return;
-
             //Ha szomszéd mező megálló ÉS erre a mezőre mutat, akkor le kell azt a megállót törölni, különben út mutat egy üres mezőre
             if (GameMap.GetField(x - 1, y) is not null && x > 0 && GameMap.GetField(x-1,y).Content is Road r1 && r1.IsStop && r1.GetAvailableDirections().Contains(Directions.RIGHT)) DeleteStopAt(x - 1, y);
-            if (GameMap.GetField(x, y - 1) is not null && y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y-1);
+            if (GameMap.GetField(x, y - 1) is not null && y > 0 && GameMap.GetField(x, y-1).Content is Road r2 && r2.IsStop && r2.GetAvailableDirections().Contains(Directions.UP)) DeleteStopAt(x, y - 1);
             if (GameMap.GetField(x + 1, y) is not null && x < GameMap.Fields.GetLength(0)-1 && GameMap.GetField(x + 1, y).Content is Road r3 && r3.IsStop && r3.GetAvailableDirections().Contains(Directions.LEFT)) DeleteStopAt(x + 1, y);
             if (GameMap.GetField(x, y + 1) is not null && y < GameMap.Fields.GetLength(1) - 1 && GameMap.GetField(x, y +1).Content is Road r4 && r4.IsStop && r4.GetAvailableDirections().Contains(Directions.DOWN)) DeleteStopAt(x, y + 1);
 
@@ -420,21 +429,24 @@ namespace TTC
         public void DeleteStopAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
-            if (targetField.Content is Road r && r.IsStop)
-            {
-                r.IsStop = false;
-            }
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
                 if (v.Route.Count > v.currField && v.Route[v.currField] == targetField)
                 {
-                    return; //Nem lehet kitörölni az utat, amin egy jármű éppen áll (vagy halad).
+                    v.Stops = new List<Field>();
+                    v.Route = new List<Field>();
                 }
                 if (v.Stops.Contains(targetField))
                 {
                     while (v.Stops.Contains(targetField))
                     {
+                        int i = v.Stops.IndexOf(targetField);
+                        if (v.NextStop >= i)
+                        {
+                            v.NextStop--;
+                        }
                         v.Stops.Remove(targetField);
+                        UpdateVehicleRoutes(v);
                     }
                     if (v.Stops.Count <= 1)
                     {
@@ -442,6 +454,10 @@ namespace TTC
                         v.Route = new List<Field>();
                     }
                 }
+            }
+            if (targetField.Content is Road r && r.IsStop)
+            {
+                r.IsStop = false;
             }
         }
         public void NewRoute(Vehicle v)
@@ -871,7 +887,7 @@ namespace TTC
 
                 if(field.Difference > 1)
                 {
-                    field.Content = null;
+                    DeleteRoadAt(field.X, field.Y);
                 }
             }
         }
