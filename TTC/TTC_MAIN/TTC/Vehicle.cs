@@ -17,6 +17,7 @@ namespace TTC
         public static event EventHandler<VehicleUpdateEventArgs>? VehicleUpdated;
         private int washere = 0;
         private bool searchingforroute = false;
+        private bool moving = false;
         public int X {
             get
             {
@@ -100,7 +101,7 @@ namespace TTC
 
         public virtual void Move(double deltatime)//minden tickben meghívódik
         {
-            if (searchingforroute) { currSpeed++; return; }
+            if (searchingforroute || moving) { currSpeed++; return; }
             if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
             {
                 VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
@@ -218,23 +219,24 @@ namespace TTC
              */
 
             //TODO: IsPassable beallitas
-             //Route[currField+1] feltehető hogy létezik, és oldalszomszédos mező
+            //Route[currField+1] feltehető hogy létezik, út, és oldalszomszédos mező
+            moving = true;
              if (Route[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
              {
                 currField++;
                 LastHeading = Heading;
                 Heading = r.GetAvailableDirections()[0];
              }
-             else if (Route[currField + 1].Content is Road r2 && r2.GetAvailableDirections().Count == 2)//Egyenes, Kanyar (1, 4)
+             else if (Route[currField + 1].Content is Road r2 && r2.IsStop)//megálló vmiért nem működik a másik ágon
              {
                 
-                currField++;
-                LastHeading = Heading;
-                List<Directions> temp = r2.GetAvailableDirections();
-                temp.Remove(GameEngine.GetOppositeDirection(Heading));
-                Heading = temp[0];
+                 currField++;
+                 LastHeading = Heading;
+                 List<Directions> temp = r2.GetAvailableDirections();
+                 temp.Remove(GameEngine.GetOppositeDirection(Heading));
+                 Heading = temp[0];
              }
-             else //keresztezodes es elindulas
+             else //keresztezodes es elindulas, egyenes, kanyar
              {
                 LastHeading = Heading;
                 var tempLastHeading = Heading;
@@ -255,12 +257,13 @@ namespace TTC
                 {
                     Heading = Directions.DOWN;
                 }
-                if (Heading == GameEngine.GetOppositeDirection(tempLastHeading))
+                if (Route[currField - 1].Content is Road r3 && r3.GetAvailableDirections().Count == 1 && tempLastHeading != r3.GetAvailableDirections()[0])
                 {
-                    currField--; //ha zsákutcára frissül a mező amin az autó áll
+                    currField--; //ha zsákutcára frissül a mező amin az autó áll.
                 }
             }
             VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
+            moving = false;
         }
 
         public int UnloadCargo(string type)
