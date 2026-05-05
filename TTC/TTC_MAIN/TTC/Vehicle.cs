@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
@@ -12,258 +11,94 @@ namespace TTC
 {
     public abstract class Vehicle
     {
-        public abstract int LoadCargo(int amount, string type);
-        public static event EventHandler? RouteRequest;
-        public static event EventHandler<VehicleUpdateEventArgs>? VehicleUpdated;
-        private int washere = 0;
-        private bool searchingforroute = false;
-        private bool moving = false;
-        public int X {
-            get
-            {
-                if (Route.Count == 0)
-                {
-                    return 0;
-                }
-                return Route[currField].GetX();
-            }
-        }
-        public int Y
-        {
-            get
-            {
-                if (Route.Count == 0)
-                {
-                    return 0;
-                }
-                return Route[currField].GetY();
-            }
-        }
+        
+        public int X { get; protected set; }
+        public int Y { get; protected set; }
         private int timeTillMaintenance;
 
-        public int currField { get; set; } //Route[currField] a jelenlegi mező
+        public Field logicPos { get; protected set; }
         protected int fillLevel = 0;
+
         public readonly int Capacity;
         public readonly int MaintenanceCost;
         public readonly int MaintenanceInterval;
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
-        public string IsInService //Debug feature
-        {
-            get
-            {
-                return currField.ToString()+"/"+Route.Count+"; "+ currSpeed.ToString() + "; "+washere.ToString();
-            }
-        }
-        public Directions Heading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a LastHeading még nem.
-        public Directions LastHeading { private set; get; } //Merre lépett legutóbb az autó, kanyarokban fontos
+
+        public Directions LogicHeading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a VisualHeading még nem.
         //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
+        public int VisualHeading { private set; get; } //Merre néz a jármű viewban. Ha ez eltér a LogicHeadingtől (0 = fel, 90 = jobbra...), akkor ahogy a jármű halad a mezőn folyamatosan változnia kell
         public int PurchasePrice { get; protected set; }
-        private bool stopped = true;
-        protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
-        private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
-        private double currSpeed; //eltöltött idő jelenlegi mezőn
+
+        public double VisualX { get; protected set; }
+        public double VisualY { get; protected set; }
+        protected Field? targetField;
+
+
+        protected readonly int maxSpeed; //clock intervals to reach next field
+        public int CurrSpeed { get; protected set; } //has to be HIGHER than maxSpeed
 
         public string CargoType = "";
+
+        private bool isStopped;
 
         //Útvonal információk
         public List<Field> Route { get; set; } = new List<Field>();
         public List<Field> Stops { get; set; } = new List<Field>();
         public int NextStop { get; set; } //index in Stops
-        public int CurrStop { get; private set; }
 
-        public Vehicle(double maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
+        public Vehicle(int maxSpeed, int Capacity, int MaintenanceCost, int MaintenanceInterval)
         {
             this.maxSpeed = maxSpeed;
-            maxSpeed_ref = maxSpeed;
-            currSpeed = 0;
+            CurrSpeed = maxSpeed;
             this.Capacity = Capacity;
             this.MaintenanceCost = MaintenanceCost;
             this.MaintenanceInterval = MaintenanceInterval;
         }
 
-        public void SpawnAt(List<Field> Stops, Directions heading, int stopCount)
+        public void SpawnAt(Field startField)
         {
-            if (!searchingforroute) {
-                washere++;
-                searchingforroute = true;
-                CurrStop = stopCount;
-                NextStop = stopCount;
-                this.Stops = Stops;
-                LastHeading = heading;
-                Heading = heading;
-                RouteRequest?.Invoke(this, EventArgs.Empty);
-                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
-                currSpeed = 0;
-                searchingforroute = false;
-            }
+            logicPos = startField;
+            X = startField.GetX();
+            Y = startField.GetY();
+            VisualX = X;
+            VisualY = Y;
+
+            isStopped = false;
         }
 
-        public virtual void Move(double deltatime)//minden tickben meghívódik
+        public virtual void Move(double deltaTime)
         {
-            if (searchingforroute || moving) { currSpeed++; return; }
-            if (Route is null || Route.Count == 0 || Stops is null || Stops.Count < 2)
-            {
-                VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
-                return;
-            }
-            currSpeed+=deltatime;
-            maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
-            if (currField.Equals(Route.Count - 1))//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
-            {
-                CurrStop = NextStop;
-                stopped = true;
-                SpawnAt(Stops, Heading, NextStop);
-                return;
-            }
-            if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
-            {
-                maxSpeed = 5; //5 mp-t várjon megállóban a jármű
+            // Ha a jármű áll, nincs útvonala, vagy nincs célmezője
+            if (isStopped || targetField == null) return;
 
-            }
-            else if (Route[currField].Difference is not null)
+            // Mennyit haladhat előre ebben a tickben
+            double moveDistance = CurrSpeed * deltaTime;
+
+            // Távolság a jelenlegi vizuális pozíció és a célmező között
+            double dx = targetField.GetX() - VisualX;
+            double dy = targetField.GetY() - VisualY;
+            double distanceToTarget = Math.Sqrt((dx * dx) + (dy * dy)); // Pitagorasz-tétel
+
+            // Ezzel a lépéssel elérjük-e a mezőt
+            if (distanceToTarget <= moveDistance)
             {
-                maxSpeed = (int)(maxSpeed * 1.4f);//lejtőn 40%-ot lassul a jármü, de nem teszi ha már megállóban van
-            }
-            if (currSpeed < maxSpeed)
-            {
-                return;
+                // Pontosan a koordinátákra igazítás
+                VisualX = targetField.GetX();
+                VisualY = targetField.GetY();
+                X = targetField.GetX();
+                Y = targetField.GetY();
+                logicPos = targetField;
+
+                // TODO: következő lépés a Route-tól
             }
             else
             {
-                stopped = false;
-                currSpeed = 0;
+                // Mozgás arányosítása és hozzáadása a vizuális pozícióhoz
+                double ratio = moveDistance / distanceToTarget;
+                VisualX += dx * ratio;
+                VisualY += dy * ratio;
             }
-            if (Route[currField].GetX() + 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
-            {
-                if (rr.GetAvailableDirections().Count == 2)//és ez az út kétirányú
-                {
-                    if (rr.GetAvailableDirections()[0] == Directions.LEFT)//ha az első tag BAL
-                    {
-                        if (!rr.IsPassable(rr.GetAvailableDirections()[1])) return; //akkor a másik irányba nézzük meg járható-e az út
-                    }
-                    else
-                    {
-                        if (!rr.IsPassable(rr.GetAvailableDirections()[0])) return; //különben balra járható-e az út
-                    }
-                }
-                else //ha kereszteződés/zsákutca, az irány nem számít
-                {
-                    if (!rr.IsPassable(Directions.UP)) return; //különben balra járható-e az út
-                }
-            }
-            //------------------------------------------
-            else if (Route[currField].GetX() - 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rl)
-            {
-                if (rl.GetAvailableDirections().Count == 2)
-                {
-                    if (rl.GetAvailableDirections()[0] == Directions.RIGHT)
-                    {
-                        if (!rl.IsPassable(rl.GetAvailableDirections()[1])) return;
-                    }
-                    else
-                    {
-                        if (!rl.IsPassable(rl.GetAvailableDirections()[0])) return;
-                    }
-                }
-                else //ha kereszteződés/zsákutca, az irány nem számít
-                {
-                    if (!rl.IsPassable(Directions.UP)) return;
-                }
-            }
-            //------------------------------------------
-            else if (Route[currField].GetY() - 1 == Route[currField + 1].GetY() && Route[currField + 1].Content is Road rd)
-            {
-                if (rd.GetAvailableDirections().Count == 2)
-                {
-                    if (rd.GetAvailableDirections()[0] == Directions.DOWN)
-                    {
-                        if (!rd.IsPassable(rd.GetAvailableDirections()[1])) return;
-                    }
-                    else
-                    {
-                        if (!rd.IsPassable(rd.GetAvailableDirections()[0])) return;
-                    }
-                }
-                else //ha kereszteződés/zsákutca, az irány nem számít
-                {
-                    if (!rd.IsPassable(Directions.DOWN)) return;
-                }
-            }
-            //------------------------------------------
-            else if (Route[currField].GetY() + 1 == Route[currField + 1].GetY() && Route[currField + 1].Content is Road ru)
-            {
-                if (ru.GetAvailableDirections().Count == 2)
-                {
-                    if (ru.GetAvailableDirections()[0] == Directions.UP)
-                    {
-                        if (!ru.IsPassable(ru.GetAvailableDirections()[1])) return;
-                    }
-                    else
-                    {
-                        if (!ru.IsPassable(ru.GetAvailableDirections()[0])) return;
-                    }
-                }
-                else //ha kereszteződés/zsákutca, az irány nem számít
-                {
-                    if (!ru.IsPassable(Directions.UP)) return;
-                }
-            }
-            //Eddigre ha bármi miatt nem tudunk továbblépni, akkor visszatértünk, lehet lépni
-            /* Lekezelendő esetek:
-             * 1 - Kanyar
-             * 2 - Kereszteződés
-             * 3 - zsákutca
-             * 4 - Egyenes út
-             * 5 - új útvonalat kaptunk, ezért előző mező nem elérhető, de nem feltétlen megálló tehát nem biztos egyenes az út
-             */
-
-            //TODO: IsPassable beallitas
-            //Route[currField+1] feltehető hogy létezik, út, és oldalszomszédos mező
-            moving = true;
-             if (Route[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
-             {
-                currField++;
-                LastHeading = Heading;
-                Heading = r.GetAvailableDirections()[0];
-             }
-             else if (Route[currField + 1].Content is Road r2 && r2.IsStop)//megálló vmiért nem működik a másik ágon
-             {
-                
-                 currField++;
-                 LastHeading = Heading;
-                 List<Directions> temp = r2.GetAvailableDirections();
-                 temp.Remove(GameEngine.GetOppositeDirection(Heading));
-                 Heading = temp[0];
-             }
-             else //keresztezodes es elindulas, egyenes, kanyar
-             {
-                LastHeading = Heading;
-                var tempLastHeading = Heading;
-                currField++;
-                if (Route[currField].X + 1 == Route[currField + 1].X) //Jobbra kell menni
-                {
-                    Heading = Directions.RIGHT;
-                }
-                else if (Route[currField].X - 1 == Route[currField + 1].X) //Balra kell menni
-                {
-                    Heading = Directions.LEFT;
-                }
-                else if (Route[currField].Y - 1 == Route[currField + 1].Y) //Fel kell menni
-                {
-                    Heading = Directions.UP;
-                }
-                else if (Route[currField].Y + 1 == Route[currField + 1].Y) //Le kell menni
-                {
-                    Heading = Directions.DOWN;
-                }
-                if (Route[currField - 1].Content is Road r3 && r3.GetAvailableDirections().Count == 1 && tempLastHeading != r3.GetAvailableDirections()[0])
-                {
-                    currField--; //ha zsákutcára frissül a mező amin az autó áll.
-                }
-            }
-            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
-            moving = false;
         }
 
         public int UnloadCargo(string type)
@@ -277,16 +112,40 @@ namespace TTC
             return 0;
         }
     }
-    public class VehicleUpdateEventArgs : EventArgs
+
+    public class Truck_Products1 : Vehicle
     {
-        public int X { get; }
-        public int Y { get; }
-        public bool visibility { get; }
-        public VehicleUpdateEventArgs(int x, int y, bool v)
+        public Truck_Products1() : base(50, 100, 10, 3000) {
+            
+            PurchasePrice = 5000;
+        }
+
+        public int LoadCargo(int amount, string type)
         {
-            X = x;
-            Y = y;
-            visibility = v;
+            if (this.fillLevel != 0 && !type.Equals(CargoType))
+            {
+                return 0;
+            }
+            if (type == "wood")
+            {
+                CargoType = "wood";
+            }
+            else if (type == "ore")
+            {
+                CargoType = "ore";
+            }
+            else
+            {
+                CargoType = "";
+                return 0;
+            }
+
+            int maxfill = Capacity - fillLevel;
+            if (maxfill > amount)
+            {
+                return amount;
+            }
+            else return maxfill;
         }
     }
 }

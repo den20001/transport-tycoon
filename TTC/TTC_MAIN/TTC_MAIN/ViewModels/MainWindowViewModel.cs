@@ -15,7 +15,8 @@ namespace TTC_MAIN.ViewModels
         public MainWindowViewModel()
         {
             // Az elején automatikusan a map1 töltődik be
-            NavigateToGame("Assets/Maps/map1.txt");
+            //NavigateToGame("Assets/Maps/map1.txt");
+            CurrentView = new MainMenuViewModel(this);
         }
 
         public void NavigateToGame(string mapPath)
