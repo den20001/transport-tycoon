@@ -14,14 +14,14 @@ namespace TTC
         private int CurrentIndex = 0;
         private double Timer = 0;
 
-        public Directions CurrentGreen => AllowedDirections[CurrentIndex];        
+        public Directions CurrentGreen => AllowedDirections[CurrentIndex];
 
         public TrafficLight(List<Directions> directions)
         {
             AllowedDirections = directions;
 
             Intervals = new Dictionary<Directions, double>();
-            foreach(var dir in AllowedDirections)
+            foreach (var dir in AllowedDirections)
             {
                 Intervals[dir] = 3.0; // Alapból 3 tick
             }
