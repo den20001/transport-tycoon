@@ -1,9 +1,10 @@
 # A hivatalos Microsoft .NET 8 SDK image
 image: mcr.microsoft.com/dotnet/sdk:8.0
 
-stages:
+stages:          # List of stages for jobs, and their order of execution
   - build
   - test
+  - deploy
 
 build-job:
   stage: build
