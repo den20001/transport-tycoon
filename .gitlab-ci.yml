@@ -19,11 +19,14 @@ test-job:
     
     - dotnet clean
     
-    - echo "Adding package coverlet.msbuild..."
-    - dotnet add package coverlet.msbuild
+    - dotnet remove package coverlet.msbuild || true
     
-    - echo "Testing..."
-    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
+    - dotnet add package coverlet.collector
+    
+    - echo "Running tests..."
+    - dotnet test --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
+    
+    - find ./TestResults -name "*.xml"
     
     - echo "Generating report..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
@@ -39,4 +42,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: '**/coverage.cobertura.xml'
+        path: 'TTC/TTC_MAIN/TTC_Test/TestResults/*/coverage.cobertura.xml'
