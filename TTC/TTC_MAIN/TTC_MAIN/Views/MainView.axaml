@@ -87,9 +87,9 @@
 					<Grid Width="40" Height="40" RenderOptions.BitmapInterpolationMode="None">
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
-            <Image Source="{Binding TrafficLightImage}"/>
+                        <Image Source="{Binding TrafficLightImage}"/>
 						<Image Source="{Binding VehicleImage}"/>
-            <Image Source="{Binding VehicleImage2}"/>
+                        <Image Source="{Binding VehicleImage2}"/>
 					</Grid>
                   
                 </Button>

@@ -187,7 +187,7 @@ public partial class MainViewModel : ViewModelBase
         }
         else if (ActiveTool == ToolMode.Bulldozer)
         {
-            _engine.DeleteRoadAt(clickedField.LogicalX, clickedField.LogicalY);
+            _engine.DeleteRoadAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.TrafficLight)
         {
