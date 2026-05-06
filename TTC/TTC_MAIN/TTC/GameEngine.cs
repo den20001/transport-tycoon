@@ -1073,8 +1073,7 @@ namespace TTC
             }
             
         }
-    }
-    private void UpdateTrafficLights(Map map)
+        private void UpdateTrafficLights(Map map)
         {
             foreach(var field in map.Fields)
             {
