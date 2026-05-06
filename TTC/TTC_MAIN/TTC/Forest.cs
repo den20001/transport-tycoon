@@ -10,6 +10,8 @@ namespace TTC
     {
         public int TreeCount{ get; private set; }
 
+        private double growthTimer = 0.0;
+
         public Forest(int initialCount = 1)
         {
             TreeCount = initialCount;

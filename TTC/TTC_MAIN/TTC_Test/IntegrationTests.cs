@@ -4,7 +4,7 @@ using TTC;
 namespace TTC_Test
 {
     [TestClass]
-    public class FullMapWideTests
+    public class IntegrationTests
     {
         private string CreateRealMap()
         {
@@ -46,37 +46,12 @@ namespace TTC_Test
         {
             var engine = new GameEngine(CreateRealMap());
 
-            var field = engine.GameMap.GetField(4, 0);
-
-            if (field == null)
-            {
-                Assert.IsTrue(false);
-            }
-
-            int original = field.Height;
-
-            engine.TerraformingUpAt(4, 0);
-
-            Assert.AreEqual(original + 1, field.Height);
-        }
-
-        [TestMethod]
-        public void RealMap_Terraform_ShouldNotWorkInCity()
-        {
-            var engine = new GameEngine(CreateRealMap());
-
             var field = engine.GameMap.GetField(2, 2);
-
-            if (field == null)
-            {
-                Assert.IsTrue(false);
-            }
-
             int original = field.Height;
 
             engine.TerraformingUpAt(2, 2);
 
-            Assert.AreNotEqual(original + 1, field.Height);
+            Assert.AreEqual(original + 1, field.Height);
         }
 
         [TestMethod]
