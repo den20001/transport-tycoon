@@ -467,46 +467,12 @@ namespace TTC
             {
                 targetField.Content = null;
 
-                UpdateRoadConnections(GameMap);
-                UpdateVehicleRoutes();
+                RefreshRoadState(GameMap);
             }
         }
         
 
-        public void DeleteStopAt(int x, int y)
-        {
-            Field? targetField = GameMap.GetField(x, y);
-            foreach (var v in PlayerVehicles.OwnedVehicles)
-            {
-                if (v.Route.Count > v.currField && v.Route[v.currField] == targetField)
-                {
-                    v.Stops = new List<Field>();
-                    v.Route = new List<Field>();
-                }
-                if (v.Stops.Contains(targetField))
-                {
-                    while (v.Stops.Contains(targetField))
-                    {
-                        int i = v.Stops.IndexOf(targetField);
-                        if (v.NextStop >= i)
-                        {
-                            v.NextStop--;
-                        }
-                        v.Stops.Remove(targetField);
-                        UpdateVehicleRoutes(v);
-                    }
-                    if (v.Stops.Count <= 1)
-                    {
-                        v.Stops = new List<Field>();
-                        v.Route = new List<Field>();
-                    }
-                }
-            }
-            if (targetField.Content is Road r && r.IsStop)
-            {
-                r.IsStop = false;
-            }
-        }
+        
         public void NewRoute(Vehicle v)
         {
             selectedVehicle = v;
@@ -545,6 +511,7 @@ namespace TTC
                 }
             }
         }
+
         private void DeleteTrafficLightAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
@@ -602,9 +569,37 @@ namespace TTC
         public void DeleteStopAt(int x, int y)
         {
             Field? targetField = GameMap.GetField(x, y);
-            if (targetField?.Content is Road r && r.IsStop)
+            if (targetField.Content is Road r && r.IsStop)
             {
                 r.IsStop = false;
+            }else{
+                return;
+            }
+            foreach (var v in PlayerVehicles.OwnedVehicles)
+            {
+                if (v.Route.Count > v.currField && v.Route[v.currField] == targetField)
+                {
+                    v.Stops = new List<Field>();
+                    v.Route = new List<Field>();
+                }
+                if (v.Stops.Contains(targetField))
+                {
+                    while (v.Stops.Contains(targetField))
+                    {
+                        int i = v.Stops.IndexOf(targetField);
+                        if (v.NextStop >= i)
+                        {
+                            v.NextStop--;
+                        }
+                        v.Stops.Remove(targetField);
+                        UpdateVehicleRoutes(v);
+                    }
+                    if (v.Stops.Count <= 1)
+                    {
+                        v.Stops = new List<Field>();
+                        v.Route = new List<Field>();
+                    }
+                }
             }
         }
         private void UpdateVehicleRoutes() //meghívva ha: új út épül, út törlődik. Minden autót frissít
