@@ -16,19 +16,19 @@ test-job:
   script:
     - cd TTC/TTC_MAIN/TTC_Test
     
-    - dotnet clean
+    - dotnet remove package coverlet.msbuild || true
     - dotnet remove package coverlet.collector || true
+    - dotnet clean
     
-    - dotnet add package coverlet.msbuild
+    - dotnet build
     
-    - dotnet build-server shutdown
-    
-    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
-    
-    - ls -la | grep "coverage" || true
-    
+    - dotnet tool install -g coverlet.console
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
+    
+    - coverlet ./bin/Debug/net8.0/TTC_Test.dll --target "dotnet" --targetargs "test --no-build" --format cobertura --output ./coverage.cobertura.xml
+    
+    - ls -la | grep "coverage" || true
     
     - reportgenerator -reports:"./coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
