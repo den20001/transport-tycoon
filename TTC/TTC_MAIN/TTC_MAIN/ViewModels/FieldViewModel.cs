@@ -4,6 +4,7 @@ using Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,6 +25,7 @@ namespace TTC_MAIN.ViewModels
         private Tuple<Vehicle?, Bitmap?> _vehicleImage = new Tuple<Vehicle?, Bitmap?>(null, null);
         private Tuple<Vehicle?, Bitmap?> _vehicleImage2 = new Tuple<Vehicle?, Bitmap?>(null, null);
 
+        public Bitmap? TrafficLightImage => GetTrafficLightImage();        
 
         public FieldViewModel(Field field)
         {
@@ -231,6 +233,7 @@ namespace TTC_MAIN.ViewModels
 
             return null;
         }
+        
         private Bitmap? GetVehicleImage()//ha nem tudjuk melyik járművet kell frissíteni, pl ha változik a pálya, vagy mentés betöltésekor
         {
 
@@ -382,12 +385,30 @@ namespace TTC_MAIN.ViewModels
             }
             return null;
         }
+        private Bitmap? GetTrafficLightImage()
+        {
+            if (_field.Content is not Road road || road.TrafficLight == null)
+                return null;
+
+            var dir = road.TrafficLight.CurrentGreen;
+
+            switch (dir)
+            {
+                case Directions.UP: return GetCachedImage("Assets/Map/lights/Traffic_Light_Up.png");
+                case Directions.DOWN: return GetCachedImage("Assets/Map/lights/Traffic_Light_Down.png");
+                case Directions.RIGHT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Right.png");
+                case Directions.LEFT: return GetCachedImage("Assets/Map/lights/Traffic_Light_Left.png");
+                default: return null;
+            }
+        }
 
         public void UpdateImage()
         {
             OnPropertyChanged(nameof(BaseImage));
             OnPropertyChanged(nameof(OverlayImage));
             OnPropertyChanged(nameof(VehicleImage));
+            OnPropertyChanged(nameof(VehicleImage2));
+            OnPropertyChanged(nameof(TrafficLightImage));
         }
     }
 }

@@ -45,6 +45,32 @@ namespace TTC
             return Fields[x, y];
         }
 
+        public List<Field> GetNeighbours(Field f)
+        {
+            List<Field> neighbours = new List<Field>();
+
+            int x = f.GetX();
+            int y = f.GetY();
+
+            // Up
+            if (y > 0)
+                neighbours.Add(Fields[x, y - 1]);
+
+            // Down
+            if (y < Fields.GetLength(1) - 1)
+                neighbours.Add(Fields[x, y + 1]);
+
+            // Left
+            if (x > 0)
+                neighbours.Add(Fields[x - 1, y]);
+
+            // Right
+            if (x < Fields.GetLength(0) - 1)
+                neighbours.Add(Fields[x + 1, y]);
+
+            return neighbours;
+        }
+
         public List<Field> FindRoute(Field start, Field end, Directions startDirection)
         {
             var queue = new Queue<(Field field, Directions dir)>();
@@ -90,7 +116,7 @@ namespace TTC
 
                 foreach (var nextDir in road.GetAvailableDirections())
                 {
-                    // U-turn logic
+                    // Visszafordulás, ha nincs más lehetőség
                     bool isUTurn = nextDir == GameEngine.GetOppositeDirection(currentDir);
                     bool allowUTurn = road.GetAvailableDirections().Count == 1;
 
@@ -113,7 +139,7 @@ namespace TTC
                 }
             }
 
-            return null; // no path found
+            return null; // nem található útvonal, adjunk vissza null-t
         }
         public Field? GetNeighbor(Field field, Directions dir)
         {

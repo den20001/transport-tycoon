@@ -87,8 +87,9 @@
 					<Grid Width="40" Height="40" RenderOptions.BitmapInterpolationMode="None">
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
+            <Image Source="{Binding TrafficLightImage}"/>
 						<Image Source="{Binding VehicleImage}"/>
-                        <Image Source="{Binding VehicleImage2}"/>
+            <Image Source="{Binding VehicleImage2}"/>
 					</Grid>
                   
                 </Button>
@@ -126,7 +127,9 @@
 					  Content="Megálló lehelyezése" Command="{Binding SelectToolCommand}" CommandParameter="Stop"
 					  BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Garázs" Command="{Binding ToggleGarageCommand}" BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Classes.active ="{Binding IsTrafficLightToolActive}"
+					Content="Közlekedési lámpák" Command="{Binding SelectToolCommand}" CommandParameter="TrafficLight"
+					BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Classes.active ="{Binding IsTerraformerUpToolActive}"
 					Content="Terraformálás Fel" Command="{Binding SelectToolCommand}" CommandParameter="TerraformerUp"
 					BorderThickness="1" Padding="15,5" FontSize="14"/>
@@ -245,6 +248,57 @@
                         HorizontalAlignment="Center" Background="White" Foreground="Black"
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
 			</Grid>
+        </Border>
+    </Grid>
+	  
+	  <Grid Background="#CC000000"
+					IsVisible="{Binding IsTrafficLightEditorOpen}"
+					Grid.RowSpan="2">
+
+		  <Border Background="#2A2A2A"
+				  CornerRadius="10"
+				  Width="400"
+				  Height="350"
+				  HorizontalAlignment="Center"
+				  VerticalAlignment="Center"
+				  Padding="20">
+
+			  <StackPanel Spacing="10">
+
+				  <TextBlock Text="Traffic Light Settings"
+							 FontSize="20"
+							 FontWeight="Bold"
+							 Foreground="White"
+							 HorizontalAlignment="Center"/>
+
+				  <!-- DYNAMIC CONTENT HERE -->
+
+				  <ItemsControl ItemsSource="{Binding SelectedTrafficLightDirections}">
+					  <ItemsControl.ItemTemplate>
+						  <DataTemplate>
+							  <StackPanel Orientation="Horizontal" Spacing="10">
+
+								  <TextBlock Text="{Binding Direction}"
+											 Width="80"
+											 Foreground="White"/>
+
+								  <TextBox Text="{Binding Interval, Mode=TwoWay}"
+										   Width="100"/>
+
+							  </StackPanel>
+						  </DataTemplate>
+					  </ItemsControl.ItemTemplate>
+				  </ItemsControl>
+
+				  <Button Content="Save"
+						  Command="{Binding SaveTrafficLightCommand}"
+						  HorizontalAlignment="Center"/>
+
+				  <Button Content="Cancel"
+						  Command="{Binding CloseTrafficLightEditorCommand}"
+						  HorizontalAlignment="Center"/>
+
+			  </StackPanel>
         </Border>
     </Grid>
   </Grid>
