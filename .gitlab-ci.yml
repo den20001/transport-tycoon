@@ -17,21 +17,20 @@ test-job:
     - cd TTC/TTC_MAIN/TTC_Test
     
     - dotnet clean
+    - dotnet remove package coverlet.collector || true
     
-    - dotnet remove package coverlet.msbuild || true
+    - dotnet add package coverlet.msbuild
     
-    - dotnet add package coverlet.collector
+    - dotnet build-server shutdown
     
-    - echo "Running tests..."
-    - dotnet test --collect:"XPlat Code Coverage" --results-directory:"./TestResults"
+    - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
     
-    - find ./TestResults -name "*.xml"
+    - ls -la | grep "coverage" || true
     
-    - echo "Generating report..."
     - dotnet tool install -g dotnet-reportgenerator-globaltool
     - export PATH="$PATH:/root/.dotnet/tools"
     
-    - reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
+    - reportgenerator -reports:"./coverage.cobertura.xml" -targetdir:"./CoverageReport" -reporttypes:"Html;TextSummary"
     - cat ./CoverageReport/Summary.txt
 
   coverage: '/Line coverage:\s*(\d+(?:\.\d+)?%)/'
@@ -41,4 +40,4 @@ test-job:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: 'TTC/TTC_MAIN/TTC_Test/TestResults/*/coverage.cobertura.xml'
+        path: 'TTC/TTC_MAIN/TTC_Test/coverage.cobertura.xml'
