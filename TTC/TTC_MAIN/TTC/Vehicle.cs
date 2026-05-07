@@ -18,6 +18,9 @@ namespace TTC
         private int washere = 0;
         private bool searchingforroute = false;
         private bool moving = false;
+
+        public int GetFillLevel() => fillLevel;
+
         public int X {
             get
             {
@@ -275,6 +278,12 @@ namespace TTC
                 return unloaded;
             }
             return 0;
+        }
+
+        public void LoadState(int fill, string cargoType)
+        {
+            fillLevel = fill;
+            CargoType = cargoType;
         }
     }
     public class VehicleUpdateEventArgs : EventArgs

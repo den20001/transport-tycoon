@@ -19,9 +19,9 @@
             
             <Separator Height="10"/>
             
-            <Button Content="Játék Mentése" Command="{Binding $parent[Window].DataContext.CurrentView.SaveGameCommand}" 
+            <Button Content="Játék Mentése" Command="{Binding SaveGameCommand}" 
                     Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
-            
+
             <Button Content="Játék Betöltése" Command="{Binding LoadGameCommand}" 
                     Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
         </StackPanel>

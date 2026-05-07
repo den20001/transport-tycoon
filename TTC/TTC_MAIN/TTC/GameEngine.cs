@@ -27,6 +27,7 @@ namespace TTC
         private Vehicle? selectedVehicle;
 
         public Map GameMap { get; private set; }
+        public string BaseMapPath { get; private set; }
         public EconomyManager Economy { get; private set; }
         public double InGameHours { get; private set; } = 0.0;
         public Garage PlayerVehicles { get; private set; }
@@ -37,6 +38,7 @@ namespace TTC
 
         public GameEngine(string filename)
         {
+            BaseMapPath = filename;
             Economy = new EconomyManager(100000);
             Economy.OnBankrupt += HandleBankruptcy;
             Vehicle.RouteRequest += RouteRequest;
@@ -686,7 +688,6 @@ namespace TTC
             SetSpeed(0);
         }
 
-
         public void SetSpeed(int speedMultiplier)
         {
             CurrentSpeed = (GameSpeed)speedMultiplier;
@@ -746,6 +747,8 @@ namespace TTC
 
             GameAdvanced?.Invoke(this, deltaTime);
         }
+
+        public void LoadTime(double loadedTime) { InGameHours = loadedTime; }
 
         private void UpdateForests()
         {

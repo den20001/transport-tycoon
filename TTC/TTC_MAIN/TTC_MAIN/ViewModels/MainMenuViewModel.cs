@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TTC;
 
 namespace TTC_MAIN.ViewModels
 {
@@ -19,7 +20,14 @@ namespace TTC_MAIN.ViewModels
         [RelayCommand]
         private void StartMap1()
         {
-            _navigator.NavigateToGame("Assets/Maps/map1.txt");
+            if (_navigator.ActiveGame != null)
+            {
+                _navigator.NavigateBackToGame();
+            }
+            else
+            {
+                _navigator.NavigateToGame("Assets/Maps/map1.txt");
+            }
         }
 
         [RelayCommand]
@@ -29,10 +37,35 @@ namespace TTC_MAIN.ViewModels
         }
 
         [RelayCommand]
+        private void SaveGame()
+        {
+            var engine = _navigator.ActiveGame?.Engine;
+            if (engine != null)
+            {
+                try
+                {
+                    SaveManager.SaveGame(engine, "savegame.json");
+                    System.Diagnostics.Debug.WriteLine("Sikeres mentés!");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine("Hiba: " + ex.Message);
+                }
+            }
+        }
+
+        [RelayCommand]
         private void LoadGame()
         {
-            // TODO: Megnyitni egy fájlválasztó ablakot, vagy betölteni a savegame.json-t
-            System.Diagnostics.Debug.WriteLine("Betöltés gomb megnyomva!");
+            try
+            {
+                var loadedEngine = SaveManager.LoadGame("savegame.json");
+                _navigator.NavigateToLoadedGame(loadedEngine);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Hiba: " + ex.Message);
+            }
         }
     }
 }

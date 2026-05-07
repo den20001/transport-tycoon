@@ -237,8 +237,8 @@ namespace TTC_MAIN.ViewModels
         private Bitmap? GetVehicleImage()//ha nem tudjuk melyik járművet kell frissíteni, pl ha változik a pálya, vagy mentés betöltésekor
         {
 
-            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) { return null; }
-            foreach (var v in _engine.PlayerVehicles.OwnedVehicles)
+            if (Engine is null || Engine.PlayerVehicles.OwnedVehicles is null) { return null; }
+            foreach (var v in Engine.PlayerVehicles.OwnedVehicles)
             {
                 if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y) {
                     string v_name = "Bus_1";//Bus_1 jelenik meg ha valami hiba tortenik
@@ -314,7 +314,7 @@ namespace TTC_MAIN.ViewModels
         {
             if (v is null) return GetVehicleImage();
 
-            if (_engine is null || _engine.PlayerVehicles.OwnedVehicles is null) { return null; }
+            if (Engine is null || Engine.PlayerVehicles.OwnedVehicles is null) { return null; }
             if (v.Route is not null && v.Stops.Count >= 2 && v.Route.Count != 0 && v.X == X && v.Y == Y)
             {
                 string v_name = "Bus_1";//Bus_1 jelenik meg ha valami hiba tortenik

@@ -31,7 +31,9 @@ public enum PointerType
 public partial class MainViewModel : ViewModelBase
 {
     public ObservableCollection<FieldViewModel> MapFields { get; }
-    
+
+    public new GameEngine Engine { get; set; }
+
     private readonly MainWindowViewModel _navigator;
     private const int CellSize = 40; // px
 
@@ -42,10 +44,10 @@ public partial class MainViewModel : ViewModelBase
     public bool IsTerraformerUpToolActive => ActiveTool == ToolMode.TerraformerUp;
     public bool IsTerraformerDownToolActive => ActiveTool == ToolMode.TerraformerDown;
 
-    public bool IsPauseActive => _engine.CurrentSpeed == GameSpeed.Pause;
-    public bool IsStartActive => _engine.CurrentSpeed == GameSpeed.Normal;
-    public bool IsSpeed2Active => _engine.CurrentSpeed == GameSpeed.Fast;
-    public bool IsSpeed4Active => _engine.CurrentSpeed == GameSpeed.SuperFast;
+    public bool IsPauseActive => Engine.CurrentSpeed == GameSpeed.Pause;
+    public bool IsStartActive => Engine.CurrentSpeed == GameSpeed.Normal;
+    public bool IsSpeed2Active => Engine.CurrentSpeed == GameSpeed.Fast;
+    public bool IsSpeed4Active => Engine.CurrentSpeed == GameSpeed.SuperFast;
     
     private Tuple<Vehicle, string>? _selectedVehicle;
     private int _resumeSpeed;
@@ -56,8 +58,7 @@ public partial class MainViewModel : ViewModelBase
 
     public TrafficLight? SelectedTrafficLight { get; set; }
 
-    public ObservableCollection<TrafficLightDirectionVM> SelectedTrafficLightDirections { get; }
-    = new();
+    public ObservableCollection<TrafficLightDirectionVM> SelectedTrafficLightDirections { get; } = new();
     public Tuple<Vehicle, string>? SelectedVehicle
     {
         get
@@ -117,16 +118,35 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel(string mapPath, MainWindowViewModel navigator)
     {
         _navigator = navigator;
-
         MapFields = new ObservableCollection<FieldViewModel>();
 
-        _engine = new GameEngine(mapPath);
-        CurrentBalance = _engine.Economy.Balance;
-        _engine.GameAdvanced += Engine_GameAdvanced;
-        _engine.ForestGrew += Engine_ForestGrew;
-        _engine.RouteDone += Engine_RouteDone;
+        Engine = new GameEngine(mapPath);
+        CurrentBalance = Engine.Economy.Balance;
+        Engine.GameAdvanced += Engine_GameAdvanced;
+        Engine.ForestGrew += Engine_ForestGrew;
+        Engine.RouteDone += Engine_RouteDone;
 
-        var fieldsArray = _engine.GameMap.Fields;
+        InitializeFields();
+    }
+
+    public MainViewModel(GameEngine loadedEngine, MainWindowViewModel navigator)
+    {
+        _navigator = navigator;
+        MapFields = new ObservableCollection<FieldViewModel>();
+
+        Engine = loadedEngine;
+        CurrentBalance = Engine.Economy.Balance;
+
+        Engine.GameAdvanced += Engine_GameAdvanced;
+        Engine.ForestGrew += Engine_ForestGrew;
+        Engine.RouteDone += Engine_RouteDone;
+
+        InitializeFields();
+    }
+
+    private void InitializeFields()
+    {
+        var fieldsArray = Engine.GameMap.Fields;
         MapWidth = fieldsArray.GetLength(0) * CellSize;
         MapHeight = fieldsArray.GetLength(1) * CellSize;
         for (int x = 0; x < fieldsArray.GetLength(0); x++)
@@ -140,7 +160,7 @@ public partial class MainViewModel : ViewModelBase
                 }
             }
         }
-    } 
+    }
 
     // [RelayCommand] attribútum, a Viewben SetSpeedCommand-ként használható
     [RelayCommand]
@@ -148,7 +168,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (int.TryParse(speedParam, out int speedMultiplier))
         {
-            _engine.SetSpeed(speedMultiplier);
+            Engine.SetSpeed(speedMultiplier);
             _resumeSpeed = speedMultiplier;
 
             OnPropertyChanged(nameof(IsPauseActive));
@@ -179,19 +199,19 @@ public partial class MainViewModel : ViewModelBase
 
         if (ActiveTool == ToolMode.BuildRoad)
         {
-            _engine.BuildRoadAt(clickedField.X, clickedField.Y);
+            Engine.BuildRoadAt(clickedField.X, clickedField.Y);
         }
         if (ActiveTool == ToolMode.BuildStop)
         {
-            _engine.BuildStopAt(clickedField.X, clickedField.Y);
+            Engine.BuildStopAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.Bulldozer)
         {
-            _engine.DeleteRoadAt(clickedField.X, clickedField.Y);
+            Engine.DeleteRoadAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.TrafficLight)
         {
-            var field = _engine.GameMap.GetField(clickedField.X, clickedField.Y);
+            var field = Engine.GameMap.GetField(clickedField.X, clickedField.Y);
 
             if (field?.Content is Road road)
             {
@@ -201,24 +221,24 @@ public partial class MainViewModel : ViewModelBase
                 }
                 else
                 {
-                    _engine.TrafficLightAt(clickedField.X, clickedField.Y);
+                    Engine.TrafficLightAt(clickedField.X, clickedField.Y);
                 }
             }
         }
         else if (ActiveTool == ToolMode.TerraformerUp)
         {
-            _engine.TerraformingUpAt(clickedField.X, clickedField.Y);
+            Engine.TerraformingUpAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.TerraformerDown)
         {
-            _engine.TerraformingDownAt(clickedField.X, clickedField.Y);
+            Engine.TerraformingDownAt(clickedField.X, clickedField.Y);
         }
         else if (ActiveTool == ToolMode.RouteSelect)
         {
-            _engine.RouteAt(clickedField.X, clickedField.Y);
+            Engine.RouteAt(clickedField.X, clickedField.Y);
         }
 
-        CurrentBalance = _engine.Economy.Balance;
+        CurrentBalance = Engine.Economy.Balance;
         /* KISZEDTEM, MERT A TERRAFORMÁLÁSNÁL TÖBB DOLOG VÁLTOZIK MINT A KONKRÉT SZOMSZÉD
         var fieldsToUpdate = MapFields.Where(f =>
             Math.Abs(f.LogicalX - clickedField.LogicalX) <= 1 &&
@@ -235,6 +255,23 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    [RelayCommand]
+    private void SaveGame()
+    {
+        Engine.Stop();
+        try
+        {
+            // Jelenleg fix fájlnévre ment (később FileDialoggal bővíthető)
+            SaveManager.SaveGame(Engine, "savegame.json");
+            System.Diagnostics.Debug.WriteLine("Sikeres mentés!");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("Hiba mentéskor: " + ex.Message);
+        }
+        Engine.SetSpeed(_resumeSpeed);
+    }
+
     private void OpenTrafficLightEditor(TrafficLight light)
     {
         SelectedTrafficLight = light;
@@ -248,8 +285,8 @@ public partial class MainViewModel : ViewModelBase
                 Interval = light.GetInterval(dir)
             });
         }
-        _previousSpeed = _engine.CurrentSpeed;
-        _engine.Stop(); // pause
+        _previousSpeed = Engine.CurrentSpeed;
+        Engine.Stop(); // pause
         IsTrafficLightEditorOpen = true;
     }
 
@@ -257,7 +294,7 @@ public partial class MainViewModel : ViewModelBase
     private void CloseTrafficLightEditor()
     {
         IsTrafficLightEditorOpen = false;
-        _engine.SetSpeed((int) _previousSpeed); // resume
+        Engine.SetSpeed((int) _previousSpeed); // resume
     }
 
     [RelayCommand]
@@ -276,25 +313,19 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void GoHome()
     {
-        _engine.Stop();
+        Engine.Stop();
+        _navigator.LastActiveEngine = Engine;
         _navigator.NavigateToMenu();
-    }
-
-    [RelayCommand]
-    private void SaveGame()
-    {
-        // TODO: A GameEngine állapotának kimentése (pl JSON)
-        System.Diagnostics.Debug.WriteLine("Mentés folyamatban...");
     }
 
     [RelayCommand]
     private void RouteSelection()
     {
-        _engine.Stop();
+        Engine.Stop();
         ActiveTool = ToolMode.RouteSelect;
         ToggleGarage();
         IsButtonPanelVisible = false;
-        _engine.NewRoute(SelectedVehicle.Item1);
+        Engine.NewRoute(SelectedVehicle.Item1);
     }
 
     [ObservableProperty]
@@ -319,11 +350,11 @@ public partial class MainViewModel : ViewModelBase
         // XAML-ből Enum-má a kapott stringet
         if (Enum.TryParse<VehicleModel>(modelName, out var model))
         {
-            var newVehicle = _engine.PlayerVehicles.BuyVehicle(model, _engine.Economy);
+            var newVehicle = Engine.PlayerVehicles.BuyVehicle(model, Engine.Economy);
 
             if (newVehicle != null)
             {
-                CurrentBalance = _engine.Economy.Balance;
+                CurrentBalance = Engine.Economy.Balance;
                 UpdateFleetDisplay();
 
                 // TODO: járművet a  térképre heylezni
@@ -349,7 +380,7 @@ public partial class MainViewModel : ViewModelBase
     private void UpdateFleetDisplay()
     {
         FleetDisplay.Clear();
-        foreach (var vehicle in _engine.PlayerVehicles.OwnedVehicles)
+        foreach (var vehicle in Engine.PlayerVehicles.OwnedVehicles)
         {
             FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle.GetType().Name} (Kapacitás: {vehicle.IsInService})"));
         }
@@ -360,12 +391,12 @@ public partial class MainViewModel : ViewModelBase
         // grafikus szál
         Dispatcher.UIThread.Post(() =>
         {
-            int hours = (int)_engine.InGameHours;
-            int minutes = (int)((_engine.InGameHours - hours) * 60);
+            int hours = (int)Engine.InGameHours;
+            int minutes = (int)((Engine.InGameHours - hours) * 60);
 
             GameTimeDisplay = $"{hours:D2}:{minutes:D2}";
 
-            CurrentBalance = _engine.Economy.Balance;
+            CurrentBalance = Engine.Economy.Balance;
 
             //Lámpák változtatása
             foreach (var fieldVM in MapFields)
@@ -388,7 +419,7 @@ public partial class MainViewModel : ViewModelBase
     }
     private void Engine_RouteDone(object? sender, EventArgs e)
     {
-        _engine.SetSpeed(_resumeSpeed);
+        Engine.SetSpeed(_resumeSpeed);
         ActiveTool = ToolMode.None;
         IsButtonPanelVisible = true;
     }
