@@ -285,6 +285,14 @@ namespace TTC
             fillLevel = fill;
             CargoType = cargoType;
         }
+        public void UpdateVehicle()
+        {
+            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
+        }
+        public void UpdateVehicle(bool v)
+        {
+            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, v));
+        }
     }
     public class VehicleUpdateEventArgs : EventArgs
     {

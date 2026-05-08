@@ -439,6 +439,8 @@ namespace TTC
                 {
                     v.Route = new List<Field>();
                     v.Stops = new List<Field>();
+                    v.UpdateVehicle();
+                    return;
                 }
             }
             
