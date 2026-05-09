@@ -52,12 +52,14 @@ public class GarageTests
         var bus = garage.BuyVehicle(VehicleModel.Bus1, economy);
 
         double initialBalance = economy.Balance;
-        double deltaTime = 2.0; // 2 másodperc telt el
+        double deltaTime = 74.0; // 74 másodperc telt el, busz 75 után fizet fenntartást
 
         garage.PayMaintenance(deltaTime, economy);
+        Assert.AreEqual(initialBalance, economy.Balance);
+
 
         // (MaintenanceCost / (double)MaintenanceInterval) * deltaTime
-        double expectedDeduction = (15.0 / 8000.0) * 2.0;
+        double expectedDeduction = 15.0;
 
         Assert.AreEqual(initialBalance - expectedDeduction, economy.Balance);
     }
