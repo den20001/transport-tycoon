@@ -70,8 +70,14 @@ public partial class MainViewModel : ViewModelBase
             _selectedVehicle = value;
             OnPropertyChanged(nameof(SelectedVehicle));
             OnPropertyChanged(nameof(IsVehicleSelected));
+            OnPropertyChanged(nameof(IsSellVehicleAvailable));
+            OnPropertyChanged(nameof(IsMoveToGarageAvailable));
+            OnPropertyChanged(nameof(IsRouteSelectionAvailable));
         }
     }
+    public bool IsSellVehicleAvailable => SelectedVehicle != null && (SelectedVehicle.Item1.Stops.Count == 0);
+    public bool IsMoveToGarageAvailable => SelectedVehicle != null && !(SelectedVehicle.Item1.Stops.Count == 0);
+    public bool IsRouteSelectionAvailable => SelectedVehicle != null;
     private bool _isButtonPanelVisible = true;
     public bool IsButtonPanelVisible
     {
@@ -366,7 +372,24 @@ public partial class MainViewModel : ViewModelBase
             }
         }
     }
-    
+
+    [RelayCommand]
+    private void SellVehicle()
+    {
+        Engine.SellVehicle(SelectedVehicle.Item1);
+        CurrentBalance = Engine.Economy.Balance;
+        UpdateFleetDisplay();
+    }
+    [RelayCommand]
+    private void MoveToGarage()
+    {
+        if (SelectedVehicle != null)
+        {
+            SelectedVehicle.Item1.MoveToGarage();
+            UpdateFleetDisplay();
+        }
+    }
+
     [RelayCommand]
     public void OnEscape()
     {
@@ -382,7 +405,24 @@ public partial class MainViewModel : ViewModelBase
         FleetDisplay.Clear();
         foreach (var vehicle in Engine.PlayerVehicles.OwnedVehicles)
         {
-            FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle.GetType().Name} (Kapacitás: {vehicle.IsInService})"));
+            string vehicle_name = "";
+            switch (vehicle.GetType().Name)
+            {
+                case "Truck_Res1":
+                    vehicle_name = "Nyersanyag Kamion 1"; break;
+                case "Truck_Res2":
+                    vehicle_name = "Nyersanyag Kamion 2"; break;
+                case "Truck_Prod1":
+                    vehicle_name = "Áruszállító Kamion 1"; break;
+                case "Truck_Prod2":
+                    vehicle_name = "Áruszállító Kamion 2"; break;
+                case "Bus1":
+                    vehicle_name = "Kisbusz"; break;
+                case "Bus2":
+                    vehicle_name = "Nagybusz"; break;
+                default: vehicle_name = vehicle.GetType().Name; break;
+            }
+            FleetDisplay.Add(new Tuple<Vehicle, string>(vehicle,$"{ vehicle_name} {vehicle.IsInService}"));
         }
     }
 

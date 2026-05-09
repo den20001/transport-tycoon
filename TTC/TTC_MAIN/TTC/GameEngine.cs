@@ -505,6 +505,12 @@ namespace TTC
                                 bestRoute = new Tuple<Directions, int>(d, route.Count);
                             }
                         }
+                        selectedVehicle.Stops = new List<Field>();
+                        selectedVehicle.Route = new List<Field>();
+                        if (bestRoute.Item2 == int.MaxValue)
+                        {
+                            return;
+                        }
                         selectedVehicle.SpawnAt(selectedStops, bestRoute.Item1, 0);
                         RouteDone?.Invoke(this, EventArgs.Empty);
                     }
@@ -1118,6 +1124,34 @@ namespace TTC
                 return true;
 
             return !current.All(d => newDirs.Contains(d));
+        }
+
+        public void SellVehicle(Vehicle veh)
+        {
+            veh.Route = new List<Field>();
+            veh.Stops = new List<Field>();
+            if (veh is not null)
+            {
+                PlayerVehicles.OwnedVehicles.Remove(veh);
+                string type = veh.GetType().Name;
+                switch (type) {
+                    case "Truck_Res1":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Truck_Res1)/2); break;
+                    case "Truck_Res2":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Truck_Res2)/2); break;
+                    case "Truck_Prod1":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Truck_Prod1)/2); break;
+                    case "Truck_Prod2":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Truck_Prod2)/2); break;
+                    case "Bus1":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Bus1)/2); break;
+                    case "Bus2":
+                        Economy.AddIncome(Garage.GetPriceForModel(VehicleModel.Bus2)/2); break;
+                    default: break;
+
+
+                }
+            }
         }
     }
 }

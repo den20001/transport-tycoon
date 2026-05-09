@@ -18,6 +18,7 @@ namespace TTC
         private int washere = 0;
         private bool searchingforroute = false;
         private bool moving = false;
+        private double maintenanceTimer = 0.0f;
 
         public int GetFillLevel() => fillLevel;
 
@@ -51,17 +52,23 @@ namespace TTC
         public readonly int MaintenanceInterval;
 
         public Tuple<int, int> XY => new Tuple<int, int>(X, Y);
-        public string IsInService //Debug feature
+        public string IsInService
         {
             get
             {
-                return currField.ToString()+"/"+Route.Count+"; "+ currSpeed.ToString() + "; "+washere.ToString();
+                if (Stops is null || Stops.Count == 0)
+                {
+                    return "[Inaktív]";
+                }
+                else
+                {
+                    return "[Aktív]";
+                }
             }
         }
         public Directions Heading { private set; get; } //Merre van a következő mező. Például ha jobbra kanyarodik, akkor ez már jobbra mutat, de a LastHeading még nem.
         public Directions LastHeading { private set; get; } //Merre lépett legutóbb az autó, kanyarokban fontos
         //Arra is használatos, hogy a jármű csak előre indulhasson megállóból
-        public int PurchasePrice { get; protected set; }
         private bool stopped = true;
         protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
         private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
@@ -98,10 +105,14 @@ namespace TTC
                 RouteRequest?.Invoke(this, EventArgs.Empty);
                 VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
                 currSpeed = 0;
-                var a = Route[currField].Content as Road;
-                a.SetPassable(Heading, false);
                 searchingforroute = false;
+                if (Route is not null && Route.Count > 0)
+                {
+                    var a = Route[currField].Content as Road;
+                    a.SetPassable(Heading, false);
+                }
                 
+
             }
         }
 
@@ -308,6 +319,28 @@ namespace TTC
         public void UpdateVehicle(bool v)
         {
             VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, v));
+        }
+        public void MoveToGarage()
+        {
+            currField = 0;
+            Stops.Clear();
+            Route.Clear();
+            VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, false));
+        }
+
+        internal double PayMaintenance(double deltaTime)
+        {
+            if (Route is null || Route.Count == 0)
+            {
+                return 0;
+            }
+            maintenanceTimer += deltaTime;
+            if (maintenanceTimer >= MaintenanceInterval)
+            {
+                maintenanceTimer = 0;
+                return MaintenanceCost;
+            }
+            return 0;
         }
     }
     public class VehicleUpdateEventArgs : EventArgs

@@ -240,13 +240,16 @@
                 </Grid>
 				<Button Grid.Row="2" Content="Eladás" Command="{Binding SellVehicleCommand}"
                         HorizontalAlignment="Left" Background="#FFA500" Foreground="Black"
-                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsSellVehicleAvailable}"/>
+                <Button Grid.Row="2" Content="Garázsba mozgat" Command="{Binding MoveToGarageCommand}"
+                        HorizontalAlignment="Left" Background="#FFA500" Foreground="Black"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsMoveToGarageAvailable}"/>
 				<Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
                         HorizontalAlignment="Right" Background="#D32F2F" Foreground="White" 
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
 				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding RouteSelectionCommand}"
                         HorizontalAlignment="Center" Background="White" Foreground="Black"
-                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsVehicleSelected}"/>
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsRouteSelectionAvailable}"/>
 			</Grid>
         </Border>
     </Grid>

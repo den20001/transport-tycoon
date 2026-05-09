@@ -49,7 +49,7 @@ namespace TTC
 
             foreach (var vehicle in OwnedVehicles)
             {
-                totalMaintenanceThisFrame += (vehicle.MaintenanceCost / (double)vehicle.MaintenanceInterval) * deltaTime;
+                totalMaintenanceThisFrame += vehicle.PayMaintenance(deltaTime);
             }
 
             if (totalMaintenanceThisFrame > 0)
