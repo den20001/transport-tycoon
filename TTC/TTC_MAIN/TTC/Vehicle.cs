@@ -98,7 +98,10 @@ namespace TTC
                 RouteRequest?.Invoke(this, EventArgs.Empty);
                 VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
                 currSpeed = 0;
+                var a = Route[currField].Content as Road;
+                a.SetPassable(Heading, false);
                 searchingforroute = false;
+                
             }
         }
 
@@ -131,11 +134,6 @@ namespace TTC
             if (currSpeed < maxSpeed)
             {
                 return;
-            }
-            else
-            {
-                stopped = false;
-                currSpeed = 0;
             }
             if (Route[currField].GetX() + 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
             {
@@ -212,6 +210,16 @@ namespace TTC
                     if (!ru.IsPassable(Directions.UP)) return;
                 }
             }
+            if (Route[currField+1].Content is Road r_lights && r_lights.TrafficLight is TrafficLight light && light is not null)
+            //ha lámpa van a következő mezőn
+            {
+                if (!light.CanPass(GameEngine.GetOppositeDirection(Heading)))
+                {
+                    return;
+                }
+            }
+            stopped = false;
+            currSpeed = 0;
             //Eddigre ha bármi miatt nem tudunk továbblépni, akkor visszatértünk, lehet lépni
             /* Lekezelendő esetek:
              * 1 - Kanyar
@@ -224,7 +232,8 @@ namespace TTC
             //TODO: IsPassable beallitas
             //Route[currField+1] feltehető hogy létezik, út, és oldalszomszédos mező
             moving = true;
-             if (Route[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
+            int prevField = currField;
+            if (Route[currField+1].Content is Road r && r.GetAvailableDirections().Count == 1) //zsákutca (3)
              {
                 currField++;
                 LastHeading = Heading;
@@ -264,6 +273,13 @@ namespace TTC
                 {
                     currField--; //ha zsákutcára frissül a mező amin az autó áll.
                 }
+            }
+            if (prevField != currField)
+            {
+                var a = Route[prevField].Content as Road;
+                var b = Route[currField].Content as Road;
+                a.SetPassable(LastHeading, true);
+                b.SetPassable(Heading, false);
             }
             VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, Route is not null && Route.Count != 0));
             moving = false;
