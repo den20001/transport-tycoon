@@ -56,11 +56,17 @@ public class GarageTests
 
         garage.PayMaintenance(deltaTime, economy);
         Assert.AreEqual(initialBalance, economy.Balance);
+        Assert.AreEqual(0.0, bus.GetMaintenanceTimer()); //mivel nincs a jármûnek útvonala, nem megy a fenntartási költség
 
+        bus.Route = new List<Field> { new Field(0, 0), new Field(1, 0) }; // Adjuk hozzá az útvonalat, hogy a fenntartási költség számolódjon
+        bus.Stops = bus.Route; // 2 megállós útvonal
+        garage.PayMaintenance(deltaTime, economy);
+        Assert.AreEqual(initialBalance, economy.Balance);
+        Assert.AreEqual(74.0, bus.GetMaintenanceTimer());
 
-        // (MaintenanceCost / (double)MaintenanceInterval) * deltaTime
         double expectedDeduction = 15.0;
-
+        garage.PayMaintenance(deltaTime, economy);
         Assert.AreEqual(initialBalance - expectedDeduction, economy.Balance);
+        Assert.AreEqual((74.0+74.0)%75.0, bus.GetMaintenanceTimer());
     }
 }

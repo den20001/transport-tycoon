@@ -15,7 +15,6 @@ namespace TTC
         public abstract int LoadCargo(int amount, string type);
         public static event EventHandler? RouteRequest;
         public static event EventHandler<VehicleUpdateEventArgs>? VehicleUpdated;
-        private int washere = 0;
         private bool searchingforroute = false;
         private bool moving = false;
         private double maintenanceTimer = 0.0f;
@@ -43,7 +42,6 @@ namespace TTC
                 return Route[currField].GetY();
             }
         }
-        private int timeTillMaintenance;
 
         public int currField { get; set; } //Route[currField] a jelenlegi mező
         protected int fillLevel = 0;
@@ -95,7 +93,6 @@ namespace TTC
         public void SpawnAt(List<Field> Stops, Directions heading, int stopCount)
         {
             if (!searchingforroute) {
-                washere++;
                 searchingforroute = true;
                 CurrStop = stopCount;
                 NextStop = stopCount;
@@ -337,12 +334,18 @@ namespace TTC
             maintenanceTimer += deltaTime;
             if (maintenanceTimer >= MaintenanceInterval)
             {
-                maintenanceTimer = 0;
+                maintenanceTimer %= MaintenanceInterval;
                 return MaintenanceCost;
             }
             return 0;
         }
+        public double GetMaintenanceTimer()
+        {
+            return maintenanceTimer;
+        }
     }
+    
+
     public class VehicleUpdateEventArgs : EventArgs
     {
         public int X { get; }
