@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
+using System.Resources;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,12 +13,16 @@ namespace TTC
     {
         public int ID { get; set; }
         public List<Field> Tiles { get; set; } = new();
-
         public abstract bool IsValid();
     }
 
     public class CityStructure : Structure
     {
+        public int Population { get; private set; }
+        public int PassengerCount { get; private set; }
+
+        private int SinHelper = 0;
+
         public override bool IsValid()
         {
             return Has3x3Block();
@@ -51,10 +57,51 @@ namespace TTC
 
             return false;
         }
+
+        public void PassengerArrive(int passengers)
+        {
+            Population += passengers;
+        }
+
+        public void ChangePassengers()
+        {
+            SinHelper += 30;
+            if ((Population + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+            {
+                return;
+            }
+            Population += (int)((((ID % 3) + 1) * Math.Sin(SinHelper)) * 30);
+
+            PassengerCount += (int)(Population * 0.002);
+            Population -= (int)(Population * 0.002);
+        }
+
+        public void SetCities()
+        {
+            Population = 10000 * ((ID % 3) + 1);
+        }
+
+        public int PassengerLeaves(int passengers)
+        {
+            if (Population - passengers < 0)
+                return 0;
+            PassengerCount = Population - passengers;
+            Population -= passengers;
+
+            return PassengerCount;
+        }
     }
 
     public class FactoryStructure : Structure
     {
+        public double Resources { get; private set; } = 0;
+        public double Output { get; private set; } = 0;
+
+        private double SinHelper = 0;
+        private double ResourceHelper = 0;
+
+        public FactoryType Type { get; private set;}
+
         public override bool IsValid()
         {
             return Has2x2Block();
@@ -88,6 +135,65 @@ namespace TTC
             }
 
             return false;
+        }
+        public void SetMines()
+        {
+            if (ID % 5 == 0 || ID % 5 == 1)
+            {
+                Resources = 10000 * ((ID % 3) + 1);
+            }
+        }
+
+        public void ChangeResource()
+        {
+            if(ID % 5 == 0 || ID % 5 == 1)
+            {
+                //Csak bányáknál kell változtatni a Resource-t
+                SinHelper += 30;
+                if ((Resources + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+                {
+                    return;
+                }
+                Resources += (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30;
+
+                Output += Resources * 0.002;
+                Resources -= Resources * 0.002;
+            }
+            else
+            {
+                if (ResourceHelper == 3)
+                {
+                    Output += Resources * 0.3;
+                    Resources -= Resources * 0.3;
+                }
+                ResourceHelper += 1;
+            }
+        }
+
+        public void PutInput(double input, FactoryType type)
+        {
+            if (ID % 5 == 0 || ID % 5 == 1)
+                return;
+            if(type == FactoryType.Forestry && Type == FactoryType.Paper)
+                Resources += input;
+            if (type == FactoryType.Mine && Type == FactoryType.Steel)
+                Resources += input;
+            if (type == FactoryType.Steel && Type == FactoryType.Iron)
+                Resources += input;
+            return;
+        }
+
+        public (double,FactoryType) GetOutput(double output)
+        {
+            if (Output - output < 0)
+                return (0.0,Type);
+            Output -= output;
+            return (output,Type);
+        }
+
+        public void SetType()
+        {
+            Type = (FactoryType)(ID % 5);
         }
     }
 }

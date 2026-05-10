@@ -10,9 +10,6 @@ namespace TTC
 
     public class City : MapObject
     {
-        private int Population;
-        private int PassengerCount;
-
         private static Random _rand = new Random();
 
         public CityField CityFieldType { get; private set; }
