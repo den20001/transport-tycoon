@@ -176,9 +176,9 @@ namespace TTC
                 return;
             if(type == FactoryType.Forestry && Type == FactoryType.Paper)
                 Resources += input;
-            if (type == FactoryType.Mine && Type == FactoryType.Steel)
+            if (type == FactoryType.Mine && Type == FactoryType.Iron)
                 Resources += input;
-            if (type == FactoryType.Steel && Type == FactoryType.Iron)
+            if (type == FactoryType.Iron && Type == FactoryType.Steel)
                 Resources += input;
             return;
         }
