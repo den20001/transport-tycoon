@@ -188,10 +188,14 @@ namespace TTC
                 if (structure is CityStructure city)
                 {
                     newMap.Cities.Add(city);
+                    city.SetCities();
                 }
                 else if (structure is FactoryStructure factory)
                 {
                     newMap.Industries.Add(factory);
+                    factory.SetMines();
+                    factory.SetType();
+
                 }
             }
 
@@ -737,6 +741,29 @@ namespace TTC
             {
                 vehicle.Move(deltaTime);
             }
+
+            //Factory változtatása
+            foreach (var factory in GameMap.Industries)
+            {
+                if (factory == null)
+                    continue;
+                if (factory is FactoryStructure)
+                {
+                    factory.ChangeResource();
+                }
+            }
+
+            //Cityk változtatása
+            foreach (var city in GameMap.Cities)
+            {
+                if (city == null)
+                    continue;
+                if (city is CityStructure)
+                {
+                    city.ChangePassengers();
+                }
+            }
+
 
             // Economy (időszakos levonás) és jármű költségek
             Economy.Tick(deltaTime);

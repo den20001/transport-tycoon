@@ -22,12 +22,6 @@ public enum ToolMode
     RouteSelect
 }
 
-public enum PointerType
-{
-    Left,
-    Right
-}
-
 public partial class MainViewModel : ViewModelBase
 {
     public ObservableCollection<FieldViewModel> MapFields { get; }
