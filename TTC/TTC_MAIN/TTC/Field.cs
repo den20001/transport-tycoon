@@ -18,6 +18,7 @@ namespace TTC
         public Directions? Direction;
         public int? Difference;
         public Structure? Structure { get; set; }
+        public Structure? NeighbouringStructure { get; set; }
 
         public MapObject? Content;
 
@@ -27,6 +28,7 @@ namespace TTC
             this.Y = y;
             this.Height = height;
         }
+
 
         public void ChangeHeight(int diff)
         {

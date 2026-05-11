@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Security;
 using System.Text;
 using System.Threading.Tasks;
 using Timer = System.Timers.Timer;
@@ -200,6 +201,7 @@ namespace TTC
             }
 
             AssignFactoryType(newMap);
+            AssignNeighbouringStructures(newMap);
 
             // slope számítás height alapján
             CalculateSlopes(newMap);
@@ -235,7 +237,46 @@ namespace TTC
                 }
             }
         }
+        private void AssignNeighbouringStructures(Map map)
+        {
+            int width = map.Fields.GetLength(0);
+            int height = map.Fields.GetLength(1);
 
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    Field current = map.Fields[x, y];
+                    if (current == null)
+                        continue;
+                    if (current.Structure is not null)
+                    {
+                        current.NeighbouringStructure = current.Structure;
+                    }
+                    else
+                    {
+                        current.NeighbouringStructure = null;
+                        if (map.GetNeighbor(current, Directions.UP) is Field f && f.Structure is not null)
+                        {
+                            current.NeighbouringStructure = f.Structure;
+                        }
+                        else if (map.GetNeighbor(current, Directions.DOWN) is Field f1 && f1.Structure is not null)
+                        {
+                            current.NeighbouringStructure = f1.Structure;
+                        }
+                        else if (map.GetNeighbor(current, Directions.LEFT) is Field f2 && f2.Structure is not null)
+                        {
+                            current.NeighbouringStructure = f2.Structure;
+                        }
+                        else if (map.GetNeighbor(current, Directions.RIGHT) is Field f3 && f3.Structure is not null)
+                        {
+                            current.NeighbouringStructure = f3.Structure;
+                        }
+                    }
+                }
+            }
+        }
         private void CalculateSlopes(Map map)
         {
             int width = map.Fields.GetLength(0);
