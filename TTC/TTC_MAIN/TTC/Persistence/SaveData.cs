@@ -47,7 +47,7 @@ namespace TTC.Persistence
     {
         public string ModelType { get; set; } = "";
         public string CargoType { get; set; } = "";
-        public int FillLevel { get; set; }
+        public double FillLevel { get; set; }
         public Directions LastHeading { get; set; }
 
         // Csak a megállók koordinátáit mentjük

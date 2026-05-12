@@ -12,14 +12,15 @@ namespace TTC
 {
     public abstract class Vehicle
     {
-        public abstract int LoadCargo(int amount, string type);
+        public abstract void LoadCargo();
         public static event EventHandler? RouteRequest;
         public static event EventHandler<VehicleUpdateEventArgs>? VehicleUpdated;
+        public static event EventHandler<CargoUnloadEventArgs>? CargoUnload;
         private bool searchingforroute = false;
         private bool moving = false;
         private double maintenanceTimer = 0.0f;
 
-        public int GetFillLevel() => fillLevel;
+        public double GetFillLevel() => fillLevel;
 
         public int X {
             get
@@ -44,8 +45,23 @@ namespace TTC
         }
 
         public int currField { get; set; } //Route[currField] a jelenlegi mező
-        protected int fillLevel = 0;
-        public readonly int Capacity;
+        protected double _fillLevel;
+        protected double fillLevel
+        {
+            get
+            {
+                return _fillLevel;
+            }
+            set
+            {
+                if (value == 0)
+                {
+                    CargoType = "";
+                }
+                _fillLevel = value;
+            }
+        }
+        public readonly double Capacity;
         public readonly int MaintenanceCost;
         public readonly int MaintenanceInterval;
 
@@ -127,17 +143,25 @@ namespace TTC
             {
                 CurrStop = NextStop;
                 stopped = true;
+                double amountUnloaded;
+                bool readyToLoad;
+                string unloadedCargo = CargoType;
+                (amountUnloaded, readyToLoad) = UnloadCargo();
+                if (amountUnloaded > 0.1) //nagyon kis mennyiségek esetén nincs kifizetés
+                {
+                    CargoUnload?.Invoke(this, new CargoUnloadEventArgs(amountUnloaded, unloadedCargo));
+                }
+                if (readyToLoad) LoadCargo();
                 SpawnAt(Stops, Heading, NextStop);
                 return;
             }
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
                 maxSpeed = 5; //5 mp-t várjon megállóban a jármű
-
             }
             else if (Route[currField].Difference is not null)
             {
-                maxSpeed = (int)(maxSpeed * 1.4f);//lejtőn 40%-ot lassul a jármü, de nem teszi ha már megállóban van
+                maxSpeed = (int)(maxSpeed * 1.5f);//lejtőn 50%-ot lassul a jármü, de nem teszi ha már megállóban van
             }
             if (currSpeed < maxSpeed)
             {
@@ -293,18 +317,65 @@ namespace TTC
             moving = false;
         }
 
-        public int UnloadCargo(string type)
+        public (double, bool) UnloadCargo() //két értéket ad vissza, mennyi terméket pakolt le, és készen áll-e rakodni
         {
-            if (type.Equals(CargoType))
+            if (fillLevel == 0)
             {
-                int unloaded = fillLevel;
-                fillLevel = 0;
-                return unloaded;
+                return (0, true);
             }
-            return 0;
+            var a = Route[currField].NeighbouringStructure;
+            if (a is null)
+            {
+                return (0, false);
+            }
+            CityStructure? city = a as CityStructure;
+            if (city is not null)
+            {
+                var t_p = fillLevel;
+                if (CargoType == "people")
+                {
+                    city.PassengerArrive((int)fillLevel);
+                    fillLevel = 0;
+                    return (t_p, true);
+                }
+                if (CargoType == "Steel" || CargoType == "Paper")
+                {
+                    fillLevel = 0;
+                    return (t_p, false);
+                }
+            }
+            
+            var af = a as FactoryStructure; FactoryType t;
+            if (af is not null) t = af.Type;
+            else return (0, false);
+            if (t == FactoryType.Forestry || t == FactoryType.Mine) return (0, false);
+            double temp = fillLevel;
+            if (t == FactoryType.Steel && CargoType == "iron") {
+                af.PutInput(fillLevel, FactoryType.Iron);
+                fillLevel = 0;
+                return (temp, true);
+            }
+            if (t == FactoryType.Iron && CargoType == "ores")
+            {
+                af.PutInput(fillLevel, FactoryType.Mine);
+                fillLevel = 0;
+                return (temp, true);
+            }
+            if (t == FactoryType.Paper && CargoType == "wood")
+            {
+                af.PutInput(fillLevel, FactoryType.Forestry);
+                fillLevel = 0;
+                return (temp, true);
+            }
+            if (t == FactoryType.Forestry && CargoType == "wood") return (0, true);
+            if (t == FactoryType.Paper && CargoType == "paper") return (0, true);
+            if (t == FactoryType.Mine && CargoType == "ores") return (0, true);
+            if (t == FactoryType.Iron && CargoType == "iron") return (0, true);
+            if (t == FactoryType.Steel && CargoType == "steel") return (0, true);
+            return (0, false);
         }
 
-        public void LoadState(int fill, string cargoType)
+        public void LoadState(double fill, string cargoType)
         {
             fillLevel = fill;
             CargoType = cargoType;
@@ -344,7 +415,17 @@ namespace TTC
             return maintenanceTimer;
         }
     }
-    
+
+    public class CargoUnloadEventArgs : EventArgs
+    {
+        public double amount;
+        public string type;
+        public CargoUnloadEventArgs(double amount, string type)
+        {
+            this.amount = amount;
+            this.type = type;
+        }
+    }
 
     public class VehicleUpdateEventArgs : EventArgs
     {

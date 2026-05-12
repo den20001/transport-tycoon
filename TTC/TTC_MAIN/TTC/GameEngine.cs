@@ -43,6 +43,7 @@ namespace TTC
             Economy = new EconomyManager(100000);
             Economy.OnBankrupt += HandleBankruptcy;
             Vehicle.RouteRequest += RouteRequest;
+            Vehicle.CargoUnload += Vehicle_CargoUnload;
 
             GameMap = MapGenerator(filename)!;
             PlayerVehicles = new Garage();
@@ -478,17 +479,23 @@ namespace TTC
             //pénzbe kerül
             if (!TryPayCost(100))
                 return;
+            bool removedVehicle = false;
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
                 if (v is not null && v.Route is not null && v.Route.Count != 0 && v.X == x && v.Y == y)
                 {
+                    if (v.Route[v.currField].Content is Road road)
+                    {
+                        road.SetPassable(v.Heading, true);
+                    }
+                    removedVehicle = true;
                     v.Route = new List<Field>();
                     v.Stops = new List<Field>();
                     v.UpdateVehicle();
-                    return;
+                    
                 }
             }
-            
+            if (removedVehicle) return;
             if (targetField?.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
                 return;
@@ -1219,6 +1226,18 @@ namespace TTC
 
 
                 }
+            }
+        }
+        private void Vehicle_CargoUnload(object? sender, CargoUnloadEventArgs e)
+        {
+            switch (e.type)
+            {
+                case "": break;
+                case "wood": Economy.AddIncome(e.amount * 10); break;
+                case "ores": Economy.AddIncome(e.amount * 15); break;
+                case "iron": Economy.AddIncome(e.amount * 20); break;
+                case "steel": Economy.AddIncome(e.amount * 100); break;
+                case "paper": Economy.AddIncome(e.amount * 30); break;
             }
         }
     }

@@ -166,7 +166,7 @@ namespace TTC
                     Output += Resources * 0.3;
                     Resources -= Resources * 0.3;
                 }
-                ResourceHelper += 1;
+                ResourceHelper = (ResourceHelper + 1 % 4);
             }
         }
 
