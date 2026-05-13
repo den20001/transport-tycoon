@@ -166,7 +166,7 @@ namespace TTC
                     Output += Resources * 0.3;
                     Resources -= Resources * 0.3;
                 }
-                ResourceHelper = (ResourceHelper + 1 % 4);
+                ResourceHelper = (ResourceHelper + 1) % 4;
             }
         }
 
@@ -174,12 +174,13 @@ namespace TTC
         {
             if (ID % 5 == 0 || ID % 5 == 1)
                 return;
-            if (type == FactoryType.Forestry && Type == FactoryType.Paper)
+            Resources += input; //kivettem a tesztelést, mivel az UnloadVehicle egyébként is teszteli
+            /*if (type == FactoryType.Forestry && Type == FactoryType.Paper)
                 Resources += input;
             if (type == FactoryType.Mine && Type == FactoryType.Iron)
                 Resources += input;
             if (type == FactoryType.Iron && Type == FactoryType.Steel)
-                Resources += input;
+                Resources += input;*/
             return;
         }
 
