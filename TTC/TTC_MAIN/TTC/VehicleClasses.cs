@@ -154,7 +154,8 @@ namespace TTC
             if (a is CityStructure c)
             {
                 var remCap = Capacity - fillLevel;
-                var t = c.PassengerLeaves((int) remCap);
+                var t = c.PassengerCount;
+                c.PassengerLeaves(int.Min((int) remCap, c.PassengerCount));
                 fillLevel = double.Min(Capacity, fillLevel + t);
                 if (fillLevel > 0)
                 {
@@ -180,7 +181,8 @@ namespace TTC
             if (a is CityStructure c)
             {
                 var remCap = Capacity - fillLevel;
-                var t = c.PassengerLeaves((int)remCap);
+                var t = c.PassengerCount;
+                c.PassengerLeaves(int.Min((int)remCap, c.PassengerCount));
                 fillLevel = double.Min(Capacity, fillLevel + t);
                 if (fillLevel > 0)
                 {

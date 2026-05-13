@@ -18,8 +18,8 @@ namespace TTC
 
     public class CityStructure : Structure
     {
-        public int Population { get; private set; }
-        public int PassengerCount { get; private set; }
+        public int Population { get; set; }
+        public int PassengerCount { get; set; }
 
         private int SinHelper = 0;
 
@@ -83,9 +83,9 @@ namespace TTC
 
         public int PassengerLeaves(int passengers)
         {
-            if (Population - passengers < 0)
+            if (PassengerCount - passengers < 0)
                 return 0;
-            PassengerCount = Population - passengers;
+            PassengerCount = PassengerCount - passengers;
             Population -= passengers;
 
             return PassengerCount;
@@ -95,7 +95,7 @@ namespace TTC
     public class FactoryStructure : Structure
     {
         public double Resources { get; private set; } = 0;
-        public double Output { get; private set; } = 0;
+        public double Output { get; set; } = 0;
 
         private double SinHelper = 0;
         private double ResourceHelper = 0;

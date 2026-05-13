@@ -147,7 +147,7 @@ namespace TTC
                 bool readyToLoad;
                 string unloadedCargo = CargoType;
                 (amountUnloaded, readyToLoad) = UnloadCargo();
-                if (amountUnloaded > 0.1) //nagyon kis mennyiségek esetén nincs kifizetés
+                if (amountUnloaded > 0.01) //nagyon kis mennyiségek esetén nincs kifizetés
                 {
                     CargoUnload?.Invoke(this, new CargoUnloadEventArgs(amountUnloaded, unloadedCargo));
                 }
@@ -338,7 +338,7 @@ namespace TTC
                     fillLevel = 0;
                     return (t_p, true);
                 }
-                if (CargoType == "Steel" || CargoType == "Paper")
+                if (CargoType == "steel" || CargoType == "paper")
                 {
                     fillLevel = 0;
                     return (t_p, false);
