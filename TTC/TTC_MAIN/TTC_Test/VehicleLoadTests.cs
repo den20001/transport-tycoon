@@ -10,7 +10,7 @@ using TTC;
 namespace TTC_Test
 {
     [TestClass]
-    public class VehicleTests
+    public class VehicleLoadTests
     {
         [TestMethod]
         public void Bus1_LoadTest_City() //városokban felveszi a busz1 az utasokat
@@ -1397,7 +1397,6 @@ namespace TTC_Test
             Assert.AreEqual(0, vehicle.GetFillLevel());
             Assert.AreEqual(1, unloadFactoryStructure.Resources);
         }
-
         [TestMethod]
         public void Truck_Prod1_UnloadTest_paper()
         {
@@ -1453,6 +1452,7 @@ namespace TTC_Test
             vehicle.UnloadCargo();
             Assert.AreEqual(0, vehicle.GetFillLevel());
         }
+        [TestMethod]
         public void Truck_Prod1_UnloadTest_steel()
         {
             Field stop = new Field(0, 0);
@@ -1562,6 +1562,7 @@ namespace TTC_Test
             vehicle.UnloadCargo();
             Assert.AreEqual(0, vehicle.GetFillLevel());
         }
+        [TestMethod]
         public void Truck_Prod2_UnloadTest_steel()
         {
             Field stop = new Field(0, 0);
