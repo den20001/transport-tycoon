@@ -86,7 +86,6 @@ namespace TTC
             if (PassengerCount - passengers < 0)
                 return 0;
             PassengerCount = PassengerCount - passengers;
-            Population -= passengers;
 
             return PassengerCount;
         }
@@ -166,7 +165,7 @@ namespace TTC
                     Output += Resources * 0.3;
                     Resources -= Resources * 0.3;
                 }
-                ResourceHelper = (ResourceHelper + 1 % 4);
+                ResourceHelper = ((ResourceHelper + 1) % 4);
             }
         }
 
