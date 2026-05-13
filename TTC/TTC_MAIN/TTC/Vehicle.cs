@@ -396,7 +396,7 @@ namespace TTC
             VehicleUpdated?.Invoke(this, new VehicleUpdateEventArgs(X, Y, false));
         }
 
-        internal double PayMaintenance(double deltaTime)
+        public double PayMaintenance(double deltaTime)
         {
             if (Route is null || Route.Count == 0)
             {
