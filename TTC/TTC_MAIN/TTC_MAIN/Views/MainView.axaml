@@ -67,17 +67,19 @@
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
         <Grid>
           <ItemsControl ItemsSource="{Binding MapFields}">
+            <ItemsControl.Styles>
+                <Style Selector="ItemsControl > ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding XPos}"/>
+                    <Setter Property="Canvas.Top" Value="{Binding YPos}"/>
+                </Style>
+            </ItemsControl.Styles>
+
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" Background="DarkGreen"/>
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.Styles>
-              <Style Selector="ContentPresenter" x:DataType="vm:FieldViewModel">
-                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
-                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
-              </Style>
-            </ItemsControl.Styles>
+
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Button Command="{Binding $parent[UserControl].DataContext.HandleFieldClickCommand}"

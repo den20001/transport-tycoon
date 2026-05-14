@@ -48,6 +48,8 @@ namespace TTC_MAIN.ViewModels
                     FileTypeFilter = new[] { new FilePickerFileType("Térkép fájlok") { Patterns = new[] { "*.txt" } } }
                 });
 
+                Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
+
                 if (files.Count > 0)
                 {
                     _navigator.NavigateToGame(files[0].Path.LocalPath);
@@ -78,6 +80,8 @@ namespace TTC_MAIN.ViewModels
                     SuggestedStartLocation = startFolder,
                     FileTypeChoices = new[] { new FilePickerFileType("JSON Mentés") { Patterns = new[] { "*.json" } } }
                 });
+
+                Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
                 if (file != null)
                 {
@@ -113,6 +117,8 @@ namespace TTC_MAIN.ViewModels
                     SuggestedStartLocation = startFolder,
                     FileTypeFilter = new[] { new FilePickerFileType("JSON Mentés") { Patterns = new[] { "*.json" } } }
                 });
+
+                Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
                 if (files.Count > 0)
                 {

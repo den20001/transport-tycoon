@@ -119,7 +119,6 @@ namespace TTC
 
                 engine.UpdateRoadConnections(engine.GameMap);
 
-                // Járművek importálása közvetlenül a kimentett útvonallal és haladási fázissal
                 foreach (var vData in saveData.Vehicles ?? Enumerable.Empty<VehicleSaveData>())
                 {
                     if (Enum.TryParse<VehicleModel>(vData.ModelType, out var model))
@@ -131,7 +130,7 @@ namespace TTC
 
                 return engine;
             }
-            catch
+            catch (Exception)
             {
                 engine.Cleanup();
                 throw;

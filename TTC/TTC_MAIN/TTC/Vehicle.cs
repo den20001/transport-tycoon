@@ -23,10 +23,12 @@ namespace TTC
 
         public double GetFillLevel() => fillLevel;
 
-        public int X {
+        public int X
+        {
             get
             {
-                if (Route.Count == 0)
+                // Ha a lista üres, vagy az index túl nagy, ne fagyjon ki
+                if (Route == null || Route.Count == 0 || currField < 0 || currField >= Route.Count)
                 {
                     return 0;
                 }
@@ -37,7 +39,7 @@ namespace TTC
         {
             get
             {
-                if (Route.Count == 0)
+                if (Route == null || Route.Count == 0 || currField < 0 || currField >= Route.Count)
                 {
                     return 0;
                 }

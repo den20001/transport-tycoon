@@ -17,6 +17,8 @@ namespace TTC_MAIN.ViewModels
     {
         private readonly Field _field;
         private const int CellSize = 40; // px
+        public double XPos => _field.X * CellSize;
+        public double YPos => _field.Y * CellSize;
         public Bitmap BaseImage  => GetBaseImage();
         public Bitmap? OverlayImage => GetOverlayImage();
         public Bitmap? VehicleImage => _vehicleImage.Item2;

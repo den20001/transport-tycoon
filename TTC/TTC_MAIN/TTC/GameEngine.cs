@@ -215,6 +215,11 @@ namespace TTC
         public void Cleanup()
         {
             Stop();
+            if (_timer != null)
+            {
+                _timer.Stop();
+                _timer.Dispose();
+            }
             Vehicle.RouteRequest -= RouteRequest;
             Vehicle.CargoUnload -= Vehicle_CargoUnload;
         }

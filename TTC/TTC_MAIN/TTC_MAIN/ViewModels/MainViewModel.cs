@@ -96,6 +96,8 @@ public partial class MainViewModel : ViewModelBase
     }
     public bool IsVehicleSelected => SelectedVehicle is not null;
 
+    public int MapColumns => Engine.GameMap.Fields.GetLength(0);
+
     [ObservableProperty]
     private double _mapWidth;
 
@@ -126,6 +128,7 @@ public partial class MainViewModel : ViewModelBase
         Engine.ForestGrew += Engine_ForestGrew;
         Engine.RouteDone += Engine_RouteDone;
 
+
         InitializeFields();
     }
 
@@ -146,20 +149,7 @@ public partial class MainViewModel : ViewModelBase
         Engine.RouteDone += Engine_RouteDone;
 
         // Mezők felépítése (feliratkoznak a VehicleUpdated eseményre)
-        var fieldsArray = Engine.GameMap.Fields;
-        MapWidth = fieldsArray.GetLength(0) * CellSize;
-        MapHeight = fieldsArray.GetLength(1) * CellSize;
-        for (int x = 0; x < fieldsArray.GetLength(0); x++)
-        {
-            for (int y = 0; y < fieldsArray.GetLength(1); y++)
-            {
-                Field currentField = fieldsArray[x, y];
-                if (currentField != null)
-                {
-                    MapFields.Add(new FieldViewModel(currentField));
-                }
-            }
-        }
+        InitializeFields();
 
         // Alap képek frissítése
         foreach (var fieldVm in MapFields)
@@ -178,9 +168,10 @@ public partial class MainViewModel : ViewModelBase
         var fieldsArray = Engine.GameMap.Fields;
         MapWidth = fieldsArray.GetLength(0) * CellSize;
         MapHeight = fieldsArray.GetLength(1) * CellSize;
-        for (int x = 0; x < fieldsArray.GetLength(0); x++)
+
+        for (int y = 0; y < fieldsArray.GetLength(1); y++)
         {
-            for (int y = 0; y < fieldsArray.GetLength(1); y++)
+            for (int x = 0; x < fieldsArray.GetLength(0); x++)
             {
                 Field currentField = fieldsArray[x, y];
                 if (currentField != null)
