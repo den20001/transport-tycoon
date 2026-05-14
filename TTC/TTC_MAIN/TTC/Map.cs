@@ -20,12 +20,6 @@ namespace TTC
             Cities = new List<CityStructure>();
             Industries = new List<FactoryStructure>();
         }
-        public Map(Field[,] fields, List<CityStructure> cities, List<FactoryStructure> industries)
-        {
-            Fields = fields;
-            Cities = cities;
-            Industries = industries;
-        }
 
         public void GenerateMap(int width, int height)
         {

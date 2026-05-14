@@ -37,10 +37,5 @@ namespace TTC
 
         public int GetX() { return X; }
         public int GetY() { return Y; }
-
-        public Vector2 GetVisualPos()
-        {
-            return new Vector2(X, Y);
-        }
     }
 }
