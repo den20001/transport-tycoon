@@ -1230,14 +1230,16 @@ namespace TTC
         }
         private void Vehicle_CargoUnload(object? sender, CargoUnloadEventArgs e)
         {
+            int amount = (int)Math.Round(e.amount);
             switch (e.type)
             {
                 case "": break;
-                case "wood": Economy.AddIncome(e.amount * 10); break;
-                case "ores": Economy.AddIncome(e.amount * 15); break;
-                case "iron": Economy.AddIncome(e.amount * 20); break;
-                case "steel": Economy.AddIncome(e.amount * 100); break;
-                case "paper": Economy.AddIncome(e.amount * 30); break;
+                case "wood": Economy.AddIncome(amount * 2); break;
+                case "ores": Economy.AddIncome(amount * 3); break;
+                case "iron": Economy.AddIncome(amount * 5); break;
+                case "steel": Economy.AddIncome(amount * 80); break;
+                case "paper": Economy.AddIncome(amount * 30); break;
+                case "people": Economy.AddIncome(amount * 8); break;
             }
         }
     }

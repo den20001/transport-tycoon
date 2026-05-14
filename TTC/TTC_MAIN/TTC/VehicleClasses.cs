@@ -24,7 +24,7 @@ namespace TTC
                     double remcap = Capacity - fillLevel;
                     (var amountLoaded, _) = f.GetOutput(double.Min(remcap, f.Output));
                     fillLevel += amountLoaded;
-                    if (CargoType == "")
+                    if (CargoType == "" && fillLevel >= 0.01)
                     {
                         switch (f.Type)
                         {
@@ -54,7 +54,7 @@ namespace TTC
                     double remcap = Capacity - fillLevel;
                     (var amountLoaded, _) = f.GetOutput(double.Min(remcap, f.Output));
                     fillLevel += amountLoaded;
-                    if (CargoType == "")
+                    if (CargoType == "" && fillLevel >= 0.01)
                     {
                         switch (f.Type)
                         {
@@ -86,7 +86,7 @@ namespace TTC
                     double remcap = Capacity - fillLevel;
                     (var amountLoaded, _) = f.GetOutput(double.Min(remcap, f.Output));
                     fillLevel += amountLoaded;
-                    if (CargoType == "")
+                    if (CargoType == "" && fillLevel > 0.01)
                     {
                         switch (f.Type)
                         {
@@ -128,7 +128,7 @@ namespace TTC
                             case FactoryType.Steel: CargoType = "steel"; break;
                         }
                     }
-                    if (CargoType == "")
+                    if (CargoType == "" && fillLevel >= 0.01)
                     {
                         switch (f.Type)
                         {
@@ -157,7 +157,7 @@ namespace TTC
                 var t = c.PassengerCount;
                 c.PassengerLeaves(int.Min((int) remCap, c.PassengerCount));
                 fillLevel = double.Min(Capacity, fillLevel + t);
-                if (fillLevel > 0)
+                if (fillLevel > 0.01)
                 {
                     CargoType = "people";
                 }
@@ -184,7 +184,7 @@ namespace TTC
                 var t = c.PassengerCount;
                 c.PassengerLeaves(int.Min((int)remCap, c.PassengerCount));
                 fillLevel = double.Min(Capacity, fillLevel + t);
-                if (fillLevel > 0)
+                if (fillLevel > 0.01)
                 {
                     CargoType = "people";
                 }

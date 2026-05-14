@@ -54,7 +54,7 @@ namespace TTC
             }
             set
             {
-                if (value == 0)
+                if (value <= 0.01)
                 {
                     CargoType = "";
                 }
@@ -76,7 +76,18 @@ namespace TTC
                 }
                 else
                 {
-                    return "[Aktív]";
+                    switch (CargoType)
+                    {
+                        case "ores": return "[Aktív]: " + fillLevel.ToString() + " érc";
+                        case "people": return "[Aktív]: " + fillLevel.ToString() + " ember";
+                        case "wood": return "[Aktív]: " + fillLevel.ToString() + " fa";
+                        case "paper": return "[Aktív]: " + fillLevel.ToString() + " papír";
+                        case "iron": return "[Aktív]: " + fillLevel.ToString() + " vas";
+                        case "steel": return "[Aktív]: " + fillLevel.ToString() + " acél";
+                        case "": return "[Aktív]: üres"; 
+                        default: return "[Aktív]:" + fillLevel.ToString() + " " + CargoType.ToString();
+                    }
+                    
                 }
             }
         }
@@ -87,6 +98,7 @@ namespace TTC
         protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
         private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
         private double currSpeed; //eltöltött idő jelenlegi mezőn
+        private bool loading = false;
 
         public string CargoType = "";
 
@@ -106,7 +118,7 @@ namespace TTC
             this.MaintenanceInterval = MaintenanceInterval;
         }
 
-        public void SpawnAt(List<Field> Stops, Directions heading, int stopCount)
+        public void SpawnAt(List<Field> Stops, Directions heading, int stopCount = 0)
         {
             if (!searchingforroute) {
                 searchingforroute = true;
@@ -123,8 +135,10 @@ namespace TTC
                 {
                     var a = Route[currField].Content as Road;
                     a.SetPassable(Heading, false);
+                    LoadCargo();//ha most raktuk le a járművet, akkor ez felrakodik
+                    //ha megállóból indulna, akkor már felrakodtunk, nem csinál semmit a függvény mert nincs mit/hova rakodni
                 }
-                
+
 
             }
         }
@@ -141,19 +155,24 @@ namespace TTC
             maxSpeed = maxSpeed_ref; //autó alapesetben haladjon maxspeedref-el
             if (currField.Equals(Route.Count - 1))//Ha most érkezett az autó, akkor kérjünk útvonalat a következő megállóba.
             {
-                CurrStop = NextStop;
-                stopped = true;
-                double amountUnloaded;
-                bool readyToLoad;
-                string unloadedCargo = CargoType;
-                (amountUnloaded, readyToLoad) = UnloadCargo();
-                if (amountUnloaded > 0.01) //nagyon kis mennyiségek esetén nincs kifizetés
+                if (!loading)
                 {
-                    CargoUnload?.Invoke(this, new CargoUnloadEventArgs(amountUnloaded, unloadedCargo));
+                    loading = true;
+                    CurrStop = NextStop;
+                    stopped = true;
+                    double amountUnloaded;
+                    bool readyToLoad;
+                    string unloadedCargo = CargoType;
+                    (amountUnloaded, readyToLoad) = UnloadCargo();
+                    if (amountUnloaded > 0.01) //nagyon kis mennyiségek esetén nincs kifizetés
+                    {
+                        CargoUnload?.Invoke(this, new CargoUnloadEventArgs(amountUnloaded, unloadedCargo));
+                    }
+                    if (readyToLoad) LoadCargo();
+                    SpawnAt(Stops, Heading, NextStop);
+                    loading = false;
+                    return;
                 }
-                if (readyToLoad) LoadCargo();
-                SpawnAt(Stops, Heading, NextStop);
-                return;
             }
             if (currField == Route.Count - 1 || (currField == 0 && stopped)) //megállóba érkeztünk
             {
@@ -167,6 +186,7 @@ namespace TTC
             {
                 return;
             }
+            if (currField >= Route.Count - 1) return;
             if (Route[currField].GetX() + 1 == Route[currField + 1].GetX() && Route[currField + 1].Content is Road rr)//ha jobbra lépünk rr útra
             {
                 if (rr.GetAvailableDirections().Count == 2)//és ez az út kétirányú
