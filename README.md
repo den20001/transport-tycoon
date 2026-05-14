@@ -14,16 +14,17 @@ megvalósítani. A játék célja, hogy a játékos városok és ipari létesít
 érdekében.
 
 ## Képek
+Játék<br>
 ![Játék](ReadMeExtra/Játék.png)
-Játék
 
+Játékfelület<br>
 ![Játékfelület](ReadMeExtra/Játék.png)
-Játékfelület
 
+Menü<br>
 ![Menü](ReadMeExtra/Játék.png)
-Menü
 
 ## Videó
+
 <video src="ReadMeExtra/Kisvideó.mp4" controls width="100%"></video>
 
 ## Teljes feladat:
