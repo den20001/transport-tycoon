@@ -25,7 +25,7 @@ Menü<br>
 
 ## Videó
 
-<video src="ReadMeExtra/Kisvideó.mp4" controls width="100%"></video>
+<video src="<video controls src="https://szofttech.inf.elte.hu/szofttech-ab-2026/group-05/csapat3/-/raw/master/ReadMeExtra/Kisvideó.mp4" title="/blob/master/ReadMeExtra/Kisvideó.mp4"></video>" controls width="100%"></video>
 
 ## Teljes feladat:
 Megtalálható a wiki page-en
