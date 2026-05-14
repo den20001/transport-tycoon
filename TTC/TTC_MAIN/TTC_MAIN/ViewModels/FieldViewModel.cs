@@ -33,6 +33,11 @@ namespace TTC_MAIN.ViewModels
             Vehicle.VehicleUpdated += Vehicle_VehicleUpdated;
         }
 
+        public void Cleanup()
+        {
+            Vehicle.VehicleUpdated -= Vehicle_VehicleUpdated;
+        }
+
         private void Vehicle_VehicleUpdated(object? sender, EventArgs e)
         {
             var v = sender as Vehicle;

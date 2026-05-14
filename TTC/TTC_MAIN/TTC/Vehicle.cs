@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using TTC.Persistence;
 
 namespace TTC
 {
@@ -97,7 +98,7 @@ namespace TTC
         private bool stopped = true;
         protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
         private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
-        private double currSpeed; //eltöltött idő jelenlegi mezőn
+        protected double currSpeed; //eltöltött idő jelenlegi mezőn
         private bool loading = false;
 
         public string CargoType = "";
@@ -395,6 +396,19 @@ namespace TTC
             return (0, false);
         }
 
+        public void RestorePosition(List<Field> fullRoute, int fieldIndex, double progress, Directions heading, Directions lastHeading, int nextStop, int currStop)
+        {
+            this.Route = fullRoute;
+            this.currField = fieldIndex;
+            this.currSpeed = progress; // Ehhez a currSpeed protected-re vagy public-ra
+            this.Heading = heading;
+            this.LastHeading = lastHeading;
+            this.NextStop = nextStop;
+            this.CurrStop = currStop;
+
+            UpdateVehicle();
+        }
+
         public void LoadState(double fill, string cargoType)
         {
             fillLevel = fill;
@@ -433,6 +447,69 @@ namespace TTC
         public double GetMaintenanceTimer()
         {
             return maintenanceTimer;
+        }
+
+
+
+        // Perzisztencia: Pontos állapot kimentése és betöltése
+        public void ExportState(VehicleSaveData data)
+        {
+            data.ModelType = this.GetType().Name;
+            data.CargoType = this.CargoType;
+            data.FillLevel = this.fillLevel;
+
+            data.Stops = this.Stops.Select(s => new Coordinate { X = s.X, Y = s.Y }).ToList();
+            data.CurrStopIndex = this.CurrStop;
+            data.NextStopIndex = this.NextStop;
+
+            data.Route = this.Route.Select(r => new Coordinate { X = r.X, Y = r.Y }).ToList();
+            data.CurrFieldIndex = this.currField;
+            data.CurrSpeedProgress = this.currSpeed;
+            data.Heading = this.Heading;
+            data.LastHeading = this.LastHeading;
+            data.Stopped = this.stopped;
+            data.Loading = this.loading;
+            data.MaintenanceTimer = this.maintenanceTimer;
+        }
+
+        public void ImportState(VehicleSaveData data, Map loadedMap)
+        {
+            this.CargoType = data.CargoType;
+            this.fillLevel = data.FillLevel;
+
+            this.Stops = data.Stops
+                .Select(s => loadedMap.GetField(s.X, s.Y))
+                .Where(f => f != null)
+                .Select(f => f!)
+                .ToList();
+
+            this.CurrStop = data.CurrStopIndex;
+            this.NextStop = data.NextStopIndex;
+
+            this.Route = data.Route
+                .Select(r => loadedMap.GetField(r.X, r.Y))
+                .Where(f => f != null)
+                .Select(f => f!)
+                .ToList();
+
+            this.currField = data.CurrFieldIndex;
+            this.currSpeed = data.CurrSpeedProgress;
+            this.Heading = data.Heading;
+            this.LastHeading = data.LastHeading;
+            this.stopped = data.Stopped;
+            this.loading = data.Loading;
+            this.maintenanceTimer = data.MaintenanceTimer;
+
+            // Út foglaltságának beállítása, ha a kimentett jármű éppen az úton állt
+            if (this.Route.Count > 0 && this.currField < this.Route.Count)
+            {
+                if (this.Route[this.currField].Content is Road currentRoad)
+                {
+                    currentRoad.SetPassable(this.Heading, false);
+                }
+            }
+
+            UpdateVehicle();
         }
     }
 

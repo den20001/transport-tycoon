@@ -10,19 +10,23 @@
         
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
             <TextBlock Text="Főmenü" FontSize="30" HorizontalAlignment="Center" Foreground="White"/>
-            
-            <Button Content="Vissza a Játékba" Command="{Binding StartMap1Command}" 
-                    Width="250" HorizontalContentAlignment="Center"/>
-            
-            <Button Content="Új Játék" Command="{Binding StartMap2Command}" 
-                    Width="250" HorizontalContentAlignment="Center"/>
-            
+
+            <Button Content="Vissza a Játékba" Command="{Binding ResumeGameCommand}"
+                    IsEnabled="{Binding IsGameActive}"
+                    Width="250" HorizontalContentAlignment="Center"
+                    Background="#0078D7" Foreground="White"/>
+
+            <Button Content="Új Játék" Command="{Binding StartNewGameCommand}"
+                    Width="250" HorizontalContentAlignment="Center"
+                    Background="#444444" Foreground="White"/>
+
             <Separator Height="10"/>
-            
-            <Button Content="Játék Mentése" Command="{Binding SaveGameCommand}" 
+
+            <Button Content="Játék Mentése" Command="{Binding SaveGameCommand}"
+                    IsEnabled="{Binding IsGameActive}"
                     Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
 
-            <Button Content="Játék Betöltése" Command="{Binding LoadGameCommand}" 
+            <Button Content="Játék Betöltése" Command="{Binding LoadGameCommand}"
                     Background="#444444" Foreground="White" Width="250" HorizontalContentAlignment="Center"/>
         </StackPanel>
         

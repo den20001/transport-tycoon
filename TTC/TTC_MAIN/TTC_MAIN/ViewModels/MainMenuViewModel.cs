@@ -1,8 +1,9 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.Input;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.IO;
 using System.Threading.Tasks;
 using TTC;
 
@@ -17,54 +18,117 @@ namespace TTC_MAIN.ViewModels
             _navigator = navigator;
         }
 
+        public bool IsGameActive => _navigator.ActiveGame != null;
+
         [RelayCommand]
-        private void StartMap1()
+        private void ResumeGame()
         {
-            if (_navigator.ActiveGame != null)
-            {
-                _navigator.NavigateBackToGame();
-            }
-            else
-            {
-                _navigator.NavigateToGame("Assets/Maps/map1.txt");
-            }
+            _navigator.NavigateBackToGame();
         }
 
         [RelayCommand]
-        private void StartMap2()
+        private async Task StartNewGameAsync()
         {
-            _navigator.NavigateToGame("Assets/Maps/map2.txt");
-        }
-
-        [RelayCommand]
-        private void SaveGame()
-        {
-            var engine = _navigator.ActiveGame?.Engine;
-            if (engine != null)
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
             {
-                try
+                var storageProvider = desktop.MainWindow.StorageProvider;
+                string mapsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "Maps");
+
+                IStorageFolder? startFolder = null;
+                if (Directory.Exists(mapsDir))
                 {
-                    SaveManager.SaveGame(engine, "savegame.json");
-                    System.Diagnostics.Debug.WriteLine("Sikeres mentés!");
+                    startFolder = await storageProvider.TryGetFolderFromPathAsync(mapsDir);
                 }
-                catch (Exception ex)
+
+                var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
-                    System.Diagnostics.Debug.WriteLine("Hiba: " + ex.Message);
+                    Title = "Pálya kiválasztása (Új Játék)",
+                    AllowMultiple = false,
+                    SuggestedStartLocation = startFolder,
+                    FileTypeFilter = new[] { new FilePickerFileType("Térkép fájlok") { Patterns = new[] { "*.txt" } } }
+                });
+
+                if (files.Count > 0)
+                {
+                    _navigator.NavigateToGame(files[0].Path.LocalPath);
                 }
             }
         }
 
         [RelayCommand]
-        private void LoadGame()
+        private async Task SaveGameAsync()
         {
-            try
+            var activeEngine = _navigator.ActiveGame?.Engine;
+            if (activeEngine == null) return;
+
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
             {
-                var loadedEngine = SaveManager.LoadGame("savegame.json");
-                _navigator.NavigateToLoadedGame(loadedEngine);
+                var storageProvider = desktop.MainWindow.StorageProvider;
+
+                string savesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "Maps", "Saves");
+                Directory.CreateDirectory(savesDir);
+
+                var startFolder = await storageProvider.TryGetFolderFromPathAsync(savesDir);
+
+                var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+                {
+                    Title = "Játék mentése",
+                    SuggestedFileName = $"mentes_{DateTime.Now:yyyyMMdd_HHmm}.json",
+                    DefaultExtension = "json",
+                    SuggestedStartLocation = startFolder,
+                    FileTypeChoices = new[] { new FilePickerFileType("JSON Mentés") { Patterns = new[] { "*.json" } } }
+                });
+
+                if (file != null)
+                {
+                    try
+                    {
+                        SaveManager.SaveGame(activeEngine, file.Path.LocalPath);
+                        System.Diagnostics.Debug.WriteLine($"Sikeres mentés: {file.Path.LocalPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Hiba mentéskor: {ex.Message}");
+                    }
+                }
             }
-            catch (Exception ex)
+        }
+
+        [RelayCommand]
+        private async Task LoadGameAsync()
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow != null)
             {
-                System.Diagnostics.Debug.WriteLine("Hiba: " + ex.Message);
+                var storageProvider = desktop.MainWindow.StorageProvider;
+
+                string savesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "Maps", "Saves");
+                Directory.CreateDirectory(savesDir);
+
+                var startFolder = await storageProvider.TryGetFolderFromPathAsync(savesDir);
+
+                var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = "Játék betöltése",
+                    AllowMultiple = false,
+                    SuggestedStartLocation = startFolder,
+                    FileTypeFilter = new[] { new FilePickerFileType("JSON Mentés") { Patterns = new[] { "*.json" } } }
+                });
+
+                if (files.Count > 0)
+                {
+                    try
+                    {
+                        var loadedEngine = SaveManager.LoadGame(files[0].Path.LocalPath);
+
+                        // Csak a sikeres JSON beolvasás után cleanup a korábbi játékra
+                        _navigator.ActiveGame?.Cleanup();
+                        _navigator.NavigateToLoadedGame(loadedEngine);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Hiba betöltéskor: {ex.Message}");
+                    }
+                }
             }
         }
     }

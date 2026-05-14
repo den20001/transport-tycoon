@@ -137,11 +137,40 @@ public partial class MainViewModel : ViewModelBase
         Engine = loadedEngine;
         CurrentBalance = Engine.Economy.Balance;
 
+        int hours = (int)Engine.InGameHours;
+        int minutes = (int)((Engine.InGameHours - hours) * 60);
+        GameTimeDisplay = $"{hours:D2}:{minutes:D2}";
+
         Engine.GameAdvanced += Engine_GameAdvanced;
         Engine.ForestGrew += Engine_ForestGrew;
         Engine.RouteDone += Engine_RouteDone;
 
-        InitializeFields();
+        // Mezők felépítése (feliratkoznak a VehicleUpdated eseményre)
+        var fieldsArray = Engine.GameMap.Fields;
+        MapWidth = fieldsArray.GetLength(0) * CellSize;
+        MapHeight = fieldsArray.GetLength(1) * CellSize;
+        for (int x = 0; x < fieldsArray.GetLength(0); x++)
+        {
+            for (int y = 0; y < fieldsArray.GetLength(1); y++)
+            {
+                Field currentField = fieldsArray[x, y];
+                if (currentField != null)
+                {
+                    MapFields.Add(new FieldViewModel(currentField));
+                }
+            }
+        }
+
+        // Alap képek frissítése
+        foreach (var fieldVm in MapFields)
+        {
+            fieldVm.UpdateImage();
+        }
+
+        foreach (var vehicle in Engine.PlayerVehicles.OwnedVehicles)
+        {
+            vehicle.UpdateVehicle();
+        }
     }
 
     private void InitializeFields()
@@ -159,6 +188,19 @@ public partial class MainViewModel : ViewModelBase
                     MapFields.Add(new FieldViewModel(currentField));
                 }
             }
+        }
+    }
+
+    public void Cleanup()
+    {
+        if (Engine != null)
+        {
+            Engine.Cleanup();
+        }
+
+        foreach (var fieldVm in MapFields)
+        {
+            fieldVm.Cleanup();
         }
     }
 
@@ -314,7 +356,6 @@ public partial class MainViewModel : ViewModelBase
     private void GoHome()
     {
         Engine.Stop();
-        _navigator.LastActiveEngine = Engine;
         _navigator.NavigateToMenu();
     }
 
@@ -325,7 +366,7 @@ public partial class MainViewModel : ViewModelBase
         ActiveTool = ToolMode.RouteSelect;
         ToggleGarage();
         IsButtonPanelVisible = false;
-        Engine.NewRoute(SelectedVehicle.Item1);
+        Engine.NewRoute(SelectedVehicle!.Item1);
     }
 
     [ObservableProperty]

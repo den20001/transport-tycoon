@@ -212,6 +212,13 @@ namespace TTC
             return newMap;
         }
 
+        public void Cleanup()
+        {
+            Stop();
+            Vehicle.RouteRequest -= RouteRequest;
+            Vehicle.CargoUnload -= Vehicle_CargoUnload;
+        }
+
         private void AssignFactoryType(Map map)
         {
             int width = map.Fields.GetLength(0);
@@ -672,10 +679,7 @@ namespace TTC
             }
         }
         private void UpdateVehicleRoutes(Vehicle v) //Útvonal a következő megállóig.
-        //Nem lehet az egész útvonalat egyben legenerálni, mivel nem feltételezhető, hogy az autó jelenlegi pozíciója rajta van ezen az útvonalon
-        //tehát akárhol is van az autó-tól keressük az útvonalat a következő megállóig
         {
-
             if (v.NextStop == v.CurrStop)
             {
                 v.NextStop++;
@@ -698,7 +702,13 @@ namespace TTC
             }
             if (newRoute == null || newRoute.Count == 0)
             {
-                if (v.Route[v.currField].Content is Road r) {
+                // Betöltéskor a v.Route még üres, ilyenkor a v.Stops[v.CurrStop] kiinduló mezőt kell vizsgálni
+                Field currentFieldForRoute = (v.Route is not null && v.Route.Count > v.currField)
+                    ? v.Route[v.currField]
+                    : v.Stops[v.CurrStop];
+
+                if (currentFieldForRoute.Content is Road r)
+                {
                     var ds = r.GetAvailableDirections();
                     ds.Remove(v.Heading);
                     foreach (var d in ds)
@@ -722,7 +732,7 @@ namespace TTC
                                 break;
                             }
                         }
-                        if (newRoute is not null) break;
+                        if (newRoute is not null && newRoute.Count > 0) break;
                     }
                 }
             }

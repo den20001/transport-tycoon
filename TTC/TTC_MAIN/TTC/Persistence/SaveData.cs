@@ -1,9 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 
 namespace TTC.Persistence
 {
@@ -25,15 +21,11 @@ namespace TTC.Persistence
         public int Height { get; set; }
         public string ContentType { get; set; } = ""; // "Empty", "Road", "Forest"
 
-        // Erdő adatok
         public int ForestTreeCount { get; set; }
-
-        // Út adatok
         public DirectionMask Connections { get; set; }
         public bool IsStop { get; set; }
         public bool IsCityRoad { get; set; }
 
-        // Lámpa adatok
         public List<TrafficLightSaveData> TrafficLights { get; set; } = new();
     }
 
@@ -48,11 +40,20 @@ namespace TTC.Persistence
         public string ModelType { get; set; } = "";
         public string CargoType { get; set; } = "";
         public double FillLevel { get; set; }
-        public Directions LastHeading { get; set; }
 
-        // Csak a megállók koordinátáit mentjük
         public List<Coordinate> Stops { get; set; } = new();
+        public int CurrStopIndex { get; set; }
         public int NextStopIndex { get; set; }
+
+        // Mozgás és pontos állapot helyreállításához szükséges adatok:
+        public List<Coordinate> Route { get; set; } = new();
+        public int CurrFieldIndex { get; set; }
+        public double CurrSpeedProgress { get; set; }
+        public Directions Heading { get; set; }
+        public Directions LastHeading { get; set; }
+        public bool Stopped { get; set; }
+        public bool Loading { get; set; }
+        public double MaintenanceTimer { get; set; }
     }
 
     public class Coordinate
