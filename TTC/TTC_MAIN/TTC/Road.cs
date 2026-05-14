@@ -75,11 +75,6 @@ namespace TTC
                 }
             }
         }
-        public bool HasConnection(DirectionMask dir)
-        {
-            return (Connections & dir) != 0;
-        }
-
         public List<Directions> GetAvailableDirections()
         {
             var list = new List<Directions>();
