@@ -797,7 +797,7 @@ namespace TTC
                     continue;
                 if (factory is FactoryStructure)
                 {
-                    factory.ChangeResource();
+                    factory.ChangeResource(deltaTime);
                 }
             }
 
@@ -808,7 +808,7 @@ namespace TTC
                     continue;
                 if (city is CityStructure)
                 {
-                    city.ChangePassengers();
+                    city.ChangePassengers(deltaTime);
                 }
             }
 

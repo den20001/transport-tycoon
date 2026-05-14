@@ -14,6 +14,7 @@ namespace TTC
         public int ID { get; set; }
         public List<Field> Tiles { get; set; } = new();
         public abstract bool IsValid();
+        public double timer { get; set; } = 0;
     }
 
     public class CityStructure : Structure
@@ -63,17 +64,22 @@ namespace TTC
             Population += passengers;
         }
 
-        public void ChangePassengers()
+        public void ChangePassengers(double deltaTime)
         {
-            SinHelper += 30;
-            if ((Population + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+            timer += deltaTime;
+            if (timer > 1)
             {
-                return;
-            }
-            Population += (int)((((ID % 3) + 1) * Math.Sin(SinHelper)) * 30);
+                timer = timer - 1;
+                SinHelper += 30;
+                if ((Population + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+                {
+                    return;
+                }
+                Population += (int)((((ID % 3) + 1) * Math.Sin(SinHelper)) * 30);
 
-            PassengerCount += (int)(Population * 0.002);
-            Population -= (int)(Population * 0.002);
+                PassengerCount += (int)(Population * 0.002);
+                Population -= (int)(Population * 0.002);
+            }            
         }
 
         public void SetCities()
@@ -143,29 +149,34 @@ namespace TTC
             }
         }
 
-        public void ChangeResource()
+        public void ChangeResource(double deltaTime)
         {
-            if (ID % 5 == 0 || ID % 5 == 1)
+            timer += deltaTime;
+            if (timer > 1)
             {
-                //Csak bányáknál kell változtatni a Resource-t
-                SinHelper += 30;
-                if ((Resources + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+                timer = timer - 1;
+                if (ID % 5 == 0 || ID % 5 == 1)
                 {
-                    return;
-                }
-                Resources += (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30;
+                    //Csak bányáknál kell változtatni a Resource-t
+                    SinHelper += 30;
+                    if ((Resources + (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30) < 0)
+                    {
+                        return;
+                    }
+                    Resources += (((ID % 3) + 1) * Math.Sin(SinHelper)) * 30;
 
-                Output += Resources * 0.002;
-                Resources -= Resources * 0.002;
-            }
-            else
-            {
-                if (ResourceHelper == 3)
-                {
-                    Output += Resources * 0.3;
-                    Resources -= Resources * 0.3;
+                    Output += Resources * 0.002;
+                    Resources -= Resources * 0.002;
                 }
-                ResourceHelper = (ResourceHelper + 1) % 4;
+                else
+                {
+                    if (ResourceHelper == 3)
+                    {
+                        Output += Resources * 0.3;
+                        Resources -= Resources * 0.3;
+                    }
+                    ResourceHelper = (ResourceHelper + 1) % 4;
+                }
             }
         }
 

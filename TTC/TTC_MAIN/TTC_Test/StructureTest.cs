@@ -52,8 +52,11 @@ namespace TTC_Test
             city.ID = 11;
 
             city.Population = 100;
-            city.ChangePassengers();
+            city.ChangePassengers(0.9);
 
+            Assert.IsTrue(city.PassengerCount == 0);
+
+            city.ChangePassengers(0.6);
             int number = 30;
             int counter = 100 + (int)((((city.ID % 3) + 1) * Math.Sin(number)) * 30);
             int passengers = (int)(counter * 0.002);
@@ -111,7 +114,10 @@ namespace TTC_Test
             fact.SetMines();
             Assert.IsTrue(fact.Resources > 0);
 
-            fact.ChangeResource();
+            fact.ChangeResource(0.6);
+            Assert.IsTrue(fact.Output == 0);
+
+            fact.ChangeResource(0.6);
             Assert.IsTrue(fact.Output > 0);
         }
 
@@ -128,10 +134,10 @@ namespace TTC_Test
             fact.PutInput(100, FactoryType.Forestry);
             Assert.IsTrue(fact.Resources == 100);
 
-            fact.ChangeResource();
-            fact.ChangeResource();
-            fact.ChangeResource();
-            fact.ChangeResource();
+            fact.ChangeResource(1.1);
+            fact.ChangeResource(1.1);
+            fact.ChangeResource(1.1);
+            fact.ChangeResource(1.1);
             Assert.IsTrue(fact.Output > 0);
 
             fact.GetOutput(fact.Output);
