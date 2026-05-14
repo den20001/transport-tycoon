@@ -24,7 +24,7 @@ Játékfelület
 Menü
 
 ## Videó
-
+<video src="ReadMeExtra\Kisvideó.mp4" controls="controls"></video>
 
 ## Teljes feladat:
 Megtalálható a wiki page-en
