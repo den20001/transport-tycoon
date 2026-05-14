@@ -2,10 +2,10 @@
 # Transport Tycoon Játék
 
 ## Komplexitások:
--Erdők (0.5)
--Domborzat (1)
--Közlekedési lámpák (1)
--Perzisztencia (0.5)
+-Erdők (0.5)<br>
+-Domborzat (1)<br>
+-Közlekedési lámpák (1)<br>
+-Perzisztencia (0.5)<br>
 
 ## Játék leírás:
 Egyszerűsített Transport Tycoon jellegű közlekedési–gazdasági szimulátort kell
@@ -25,7 +25,7 @@ Menü<br>
 
 ## Videó
 
-<video src="https://szofttech.inf.elte.hu/szofttech-ab-2026/group-05/csapat3/-/raw/master/ReadMeExtra/Kisvideó.mp4" title="/blob/master/ReadMeExtra/Kisvideó.mp4" controls width="100%"></video>
+![Rövid videó a játékról](ReadMeExtra/Kisvideó.mp4)
 
 ## Teljes feladat:
 Megtalálható a wiki page-en
