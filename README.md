@@ -18,10 +18,10 @@ Játék<br>
 ![Játék](ReadMeExtra/Játék.png)
 
 Játékfelület<br>
-![Játékfelület](ReadMeExtra/Játék.png)
+![Játékfelület](ReadMeExtra/Játékfelület.png)
 
 Menü<br>
-![Menü](ReadMeExtra/Játék.png)
+![Menü](ReadMeExtra/Menü.png)
 
 ## Videó
 
