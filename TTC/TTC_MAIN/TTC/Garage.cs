@@ -49,7 +49,7 @@ namespace TTC
 
             foreach (var vehicle in OwnedVehicles)
             {
-                totalMaintenanceThisFrame += (vehicle.MaintenanceCost / (double)vehicle.MaintenanceInterval) * deltaTime;
+                totalMaintenanceThisFrame += vehicle.PayMaintenance(deltaTime);
             }
 
             if (totalMaintenanceThisFrame > 0)
@@ -73,5 +73,21 @@ namespace TTC
             };
         }
 
+        public Vehicle AddLoadedVehicle(VehicleModel model)
+        {
+            Vehicle newVehicle = model switch
+            {
+                VehicleModel.Truck_Res1 => new Truck_Res1(),
+                VehicleModel.Truck_Res2 => new Truck_Res2(),
+                VehicleModel.Truck_Prod1 => new Truck_Prod1(),
+                VehicleModel.Truck_Prod2 => new Truck_Prod2(),
+                VehicleModel.Bus1 => new Bus1(),
+                VehicleModel.Bus2 => new Bus2(),
+                _ => throw new Exception("Ismeretlen jármű model!")
+            };
+
+            OwnedVehicles.Add(newVehicle);
+            return newVehicle;
+        }
     }
 }

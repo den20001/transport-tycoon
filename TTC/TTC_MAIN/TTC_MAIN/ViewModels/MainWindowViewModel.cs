@@ -1,26 +1,45 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using TTC;
 
 namespace TTC_MAIN.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
         [ObservableProperty]
-        private ViewModelBase _currentView;
+        private ViewModelBase _currentView = null!;
+
+        public MainViewModel? ActiveGame { get; set; }
 
         public MainWindowViewModel()
         {
-            // Az elején automatikusan a map1 töltődik be
-            NavigateToGame("Assets/Maps/map1.txt");
+            NavigateToMenu();
         }
 
         public void NavigateToGame(string mapPath)
         {
-            CurrentView = new MainViewModel(mapPath, this);
+            // Előző futó játék és UI mezőinek teljes leiratkoztatása
+            ActiveGame?.Cleanup();
+
+            ActiveGame = new MainViewModel(mapPath, this);
+            CurrentView = ActiveGame;
+        }
+
+        public void NavigateBackToGame()
+        {
+            if (ActiveGame != null)
+            {
+                CurrentView = ActiveGame;
+            }
+        }
+
+        public void NavigateToLoadedGame(GameEngine loadedEngine)
+        {
+            // Előző futó játék és UI mezőinek teljes leiratkoztatása
+            ActiveGame?.Cleanup();
+
+            ActiveGame = new MainViewModel(loadedEngine, this);
+            CurrentView = ActiveGame;
         }
 
         public void NavigateToMenu()
