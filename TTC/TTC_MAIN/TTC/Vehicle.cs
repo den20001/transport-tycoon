@@ -88,7 +88,7 @@ namespace TTC
                         case "iron": return "[Aktív]: " + fillLevel.ToString() + " vas";
                         case "steel": return "[Aktív]: " + fillLevel.ToString() + " acél";
                         case "": return "[Aktív]: üres"; 
-                        default: return "[Aktív]:" + fillLevel.ToString() + " " + CargoType.ToString();
+                        default: return "[Aktív]: " + fillLevel.ToString() + " " + CargoType.ToString();
                     }
                     
                 }
@@ -100,7 +100,7 @@ namespace TTC
         private bool stopped = true;
         protected double maxSpeed; //tickek elérni következő mezőt. Állítani kell lejtőn és megállókban
         private readonly double maxSpeed_ref; //tényleges végsebesség, segít visszaállítani emelkedők és megállók után
-        protected double currSpeed; //eltöltött idő jelenlegi mezőn
+        public double currSpeed { get; protected set; } //eltöltött idő jelenlegi mezőn
         private bool loading = false;
 
         public string CargoType = "";

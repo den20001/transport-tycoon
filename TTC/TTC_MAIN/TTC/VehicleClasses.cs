@@ -119,15 +119,6 @@ namespace TTC
                     double remcap = Capacity - fillLevel;
                     (var amountLoaded, _) = f.GetOutput(double.Min(remcap, f.Output));
                     fillLevel += amountLoaded;
-                    if (CargoType == "")
-                    {
-                        switch (f.Type)
-                        {
-                            case FactoryType.Iron: CargoType = "iron"; break;
-                            case FactoryType.Paper: CargoType = "paper"; break;
-                            case FactoryType.Steel: CargoType = "steel"; break;
-                        }
-                    }
                     if (CargoType == "" && fillLevel >= 0.01)
                     {
                         switch (f.Type)

@@ -30,12 +30,18 @@ namespace TTC_Test
             city.SetCities();
             city.PassengerCount = 1;
             city.Population = 100000000;
+            
 
 
             Vehicle vehicle = new Bus1();
             vehicle.Route = route;
             vehicle.Stops = stops;
             vehicle.currField = 0;
+            city.PassengerCount = 0;
+            vehicle.LoadCargo();
+            Assert.AreEqual(0, vehicle.GetFillLevel());
+            Assert.AreEqual("", vehicle.CargoType);
+            city.PassengerCount = 1;
 
             vehicle.LoadCargo();
             Assert.AreEqual(1, vehicle.GetFillLevel());
@@ -120,6 +126,11 @@ namespace TTC_Test
             vehicle.Route = route;
             vehicle.Stops = stops;
             vehicle.currField = 0;
+            city.PassengerCount = 0;
+            vehicle.LoadCargo();
+            Assert.AreEqual(0, vehicle.GetFillLevel());
+            Assert.AreEqual("", vehicle.CargoType);
+            city.PassengerCount = 1;
 
             vehicle.LoadCargo();
             Assert.AreEqual(1, vehicle.GetFillLevel());
@@ -153,6 +164,7 @@ namespace TTC_Test
             vehicle.Route = route;
             vehicle.Stops = stops;
             vehicle.currField = 0;
+            
 
             factory.ID = 0;
             factory.SetType();
