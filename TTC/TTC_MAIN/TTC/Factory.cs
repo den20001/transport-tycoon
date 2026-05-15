@@ -6,13 +6,11 @@ using System.Threading.Tasks;
 
 namespace TTC
 {
-    public enum FactoryType {Forestry, Mine, Iron, Paper, Steel}
+    public enum FactoryType { Forestry, Iron, Mine, Paper, Steel }
     public class Factory : Industry
     {
         public decimal Input;
         public decimal Output;
-
-        public int ID;
 
         public FactoryType Type { get; private set; }
 
@@ -20,14 +18,14 @@ namespace TTC
         {
         }
 
+        public Factory(FactoryType type)
+        {
+            Type = type;
+        }
+
         public void Produce()
         {
             //Itt is mit csinál?
-        }
-
-        public void SetType(int num)
-        {
-            Type = (FactoryType)num;
         }
     }
 }

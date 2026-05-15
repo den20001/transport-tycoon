@@ -11,16 +11,16 @@ namespace TTC
     public class Map
     {
         public Field[,] Fields { get; private set; }
-        public List<CityStructure> Cities { get; private set; }
-        public List<FactoryStructure> Industries { get; private set; }
+        public List<City> Cities { get; private set; }
+        public List<Industry> Industries { get; private set; }
 
         public Map()
         {
             Fields = new Field[0, 0];
-            Cities = new List<CityStructure>();
-            Industries = new List<FactoryStructure>();
+            Cities = new List<City>();
+            Industries = new List<Industry>();
         }
-        public Map(Field[,] fields, List<CityStructure> cities, List<FactoryStructure> industries)
+        public Map(Field[,] fields, List<City> cities, List<Industry> industries)
         {
             Fields = fields;
             Cities = cities;
@@ -30,8 +30,8 @@ namespace TTC
         public void GenerateMap(int width, int height)
         {
             Fields = new Field[width, height];
-            Cities = new List<CityStructure>();
-            Industries = new List<FactoryStructure>();
+            Cities = new List<City>();
+            Industries = new List<Industry>();
         }
 
         public Field? GetField(int x, int y)
@@ -53,20 +53,20 @@ namespace TTC
             int y = f.GetY();
 
             // Up
-            if (y > 0)
-                neighbours.Add(Fields[x, y - 1]);
-
-            // Down
-            if (y < Fields.GetLength(1) - 1)
-                neighbours.Add(Fields[x, y + 1]);
-
-            // Left
             if (x > 0)
                 neighbours.Add(Fields[x - 1, y]);
 
-            // Right
+            // Down
             if (x < Fields.GetLength(0) - 1)
                 neighbours.Add(Fields[x + 1, y]);
+
+            // Left
+            if (y > 0)
+                neighbours.Add(Fields[x, y - 1]);
+
+            // Right
+            if (y < Fields.GetLength(1) - 1)
+                neighbours.Add(Fields[x, y + 1]);
 
             return neighbours;
         }
@@ -77,83 +77,82 @@ namespace TTC
             var visited = new HashSet<(Field, Directions)>();
             var parent = new Dictionary<(Field, Directions), (Field, Directions)>();
 
-            var startRoad = (Road)start.Content;
-
-            // Validate starting direction
-            if (!startRoad.GetAvailableDirections().Contains(startDirection))
-                return null;
-
-            var startState = (start, startDirection);
-
-            queue.Enqueue(startState);
-            visited.Add(startState);
+            queue.Enqueue((start, startDirection));
+            visited.Add((start, startDirection));
 
             while (queue.Count > 0)
             {
-                var (currentField, currentDir) = queue.Dequeue();
+                var (current, dir) = queue.Dequeue();
 
-                if (currentField == end)
+                if (current == end)
                 {
-                    // Reconstruct path
-                    var path = new List<Field>();
-                    var state = (currentField, currentDir);
-
-                    while (true)
-                    {
-                        path.Add(state.Item1);
-
-                        if (state == startState)
-                            break;
-
-                        state = parent[state];
-                    }
-
-                    path.Reverse();
-                    return path;
+                    return ReconstructPath(parent, (current, dir));
                 }
 
-                var road = (Road)currentField.Content;
+                var road = current.Content as Road;
+                if (road == null) continue;
 
-                foreach (var nextDir in road.GetAvailableDirections())
+                var directions = road.GetAvailableDirections();
+
+                // Ne forduljunk vissza
+                var opposite = GameEngine.GetOppositeDirection(dir);
+                var validDirections = directions
+                    .Where(d => d != opposite)
+                    .ToList();
+
+                // Ha egyik irányba sem tudunk továbbhaladni, forduljunk vissza
+                if (validDirections.Count == 0)
                 {
-                    // Visszafordulás, ha nincs más lehetőség
-                    bool isUTurn = nextDir == GameEngine.GetOppositeDirection(currentDir);
-                    bool allowUTurn = road.GetAvailableDirections().Count == 1;
+                    validDirections = directions.ToList();
+                }
 
-                    if (isUTurn && !allowUTurn)
+                foreach (var nextDir in validDirections)
+                {
+                    Field nextField;
+                    if (nextDir == Directions.UP) {
+                        nextField = Fields[current.GetX() - 1, current.GetY()];
+                    }
+                    else if (nextDir == Directions.DOWN) {
+                        nextField = Fields[current.GetX() + 1, current.GetY()];
+                    }
+                    else if (nextDir == Directions.LEFT) {
+                        nextField = Fields[current.GetX(), current.GetY() - 1];
+                    }
+                    else {
+                        nextField = Fields[current.GetX(), current.GetY() + 1];
+                    }
+
+                    if (nextField?.Content is not Road)
                         continue;
 
-                    var neighbor = GetNeighbor(currentField, nextDir);
+                    var state = (nextField, nextDir);
 
-                    if (neighbor?.Content is not Road)
+                    if (visited.Contains(state))
                         continue;
 
-                    var nextState = (neighbor, nextDir);
-
-                    if (visited.Contains(nextState))
-                        continue;
-
-                    visited.Add(nextState);
-                    parent[nextState] = (currentField, currentDir);
-                    queue.Enqueue(nextState);
+                    visited.Add(state);
+                    parent[state] = (current, dir);
+                    queue.Enqueue(state);
                 }
             }
 
             return null; // nem található útvonal, adjunk vissza null-t
         }
-        public Field? GetNeighbor(Field field, Directions dir)
+        private List<Field> ReconstructPath(Dictionary<(Field, Directions), (Field, Directions)> parent,(Field field, Directions dir) endState)
         {
-            int x = field.X;
-            int y = field.Y;
+            var path = new List<Field>();
+            var current = endState;
 
-            return dir switch
+            while (parent.ContainsKey(current))
             {
-                Directions.UP => (y > 0) ? Fields[x, y - 1] : null,
-                Directions.DOWN => (y < Fields.GetLength(1) - 1) ? Fields[x, y + 1] : null,
-                Directions.LEFT => (x > 0) ? Fields[x - 1, y] : null,
-                Directions.RIGHT => (x < Fields.GetLength(0) - 1) ? Fields[x + 1, y] : null,
-                _ => null
-            };
+                path.Add(current.field);
+                current = parent[current];
+            }
+
+            path.Add(current.field);
+            path.Reverse();
+
+            return path;
         }
     }
 }

@@ -17,7 +17,7 @@ namespace TTC
         //Ezek null adatok lehetnek, ha az adott field nem Slope
         public Directions? Direction;
         public int? Difference;
-        public Structure? Structure { get; set; }
+        public MapObject? referenceMapObject { get; private set; } //TODO: melyik városhoz/bányához/gyárhoz tartozik a mező
 
         public MapObject? Content;
 
@@ -26,11 +26,6 @@ namespace TTC
             this.X = x;
             this.Y = y;
             this.Height = height;
-        }
-
-        public void ChangeHeight(int diff)
-        {
-            Height += diff;
         }
 
         public int GetX() { return X; }
