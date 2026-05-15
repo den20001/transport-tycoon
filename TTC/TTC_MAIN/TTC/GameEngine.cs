@@ -488,9 +488,7 @@ namespace TTC
                 }
             }
             
-            //pénzbe kerül
-            if (!TryPayCost(100))
-                return;
+            
             bool removedVehicle = false;
             foreach (var v in PlayerVehicles.OwnedVehicles)
             {
@@ -508,6 +506,9 @@ namespace TTC
                 }
             }
             if (removedVehicle) return;
+            //pénzbe kerül
+            if (!TryPayCost(100))
+                return;
             if (targetField?.Content is Road r && r.IsStop) {
                 DeleteStopAt(x, y);
                 return;
