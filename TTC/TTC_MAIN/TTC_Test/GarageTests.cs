@@ -69,4 +69,18 @@ public class GarageTests
         Assert.AreEqual(initialBalance - expectedDeduction, economy.Balance);
         Assert.AreEqual((74.0+74.0)%75.0, bus.GetMaintenanceTimer());
     }
+    [TestMethod]
+    public void AddLoadedVehicleTest()
+    {
+        var economy = new EconomyManager(10000);
+        var garage = new Garage();
+        garage.AddLoadedVehicle(VehicleModel.Bus1);
+        garage.AddLoadedVehicle(VehicleModel.Bus2);
+        garage.AddLoadedVehicle(VehicleModel.Truck_Res2);
+        garage.AddLoadedVehicle(VehicleModel.Truck_Res1);
+        garage.AddLoadedVehicle(VehicleModel.Truck_Prod2);
+        garage.AddLoadedVehicle(VehicleModel.Truck_Prod1);
+        Assert.AreEqual(6, garage.OwnedVehicles.Count);
+
+    }
 }

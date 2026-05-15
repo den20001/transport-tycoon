@@ -1243,7 +1243,7 @@ namespace TTC
                 }
             }
         }
-        private void Vehicle_CargoUnload(object? sender, CargoUnloadEventArgs e)
+        public void Vehicle_CargoUnload(object? sender, CargoUnloadEventArgs e)
         {
             int amount = (int)Math.Round(e.amount);
             switch (e.type)

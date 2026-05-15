@@ -450,5 +450,67 @@ namespace TTC_Test
 
             Assert.AreEqual(GameSpeed.Fast, engine.CurrentSpeed);
         }
+        [TestMethod]
+        public void SellVehicleTest()
+        {
+            string[] map = { "1M;1M;1M" };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Truck_Res1);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Truck_Res2);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Truck_Prod1);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Truck_Prod2);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Bus1);
+            engine.PlayerVehicles.AddLoadedVehicle(VehicleModel.Bus2);
+            var init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Truck_Res1) / 2)), engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Truck_Res2) / 2)), engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Truck_Prod1) / 2)), engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Truck_Prod2) / 2)), engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Bus1) / 2)), engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.SellVehicle(engine.PlayerVehicles.OwnedVehicles[0]);
+            Assert.AreEqual(init + ((Garage.GetPriceForModel(VehicleModel.Bus2) / 2)), engine.Economy.Balance);
+        }
+        [TestMethod]
+        public void VehicleCargoUnload_Paid_Test()
+        {
+            string[] map = { "1M;1M;1M" };
+            string path = Path.GetTempFileName();
+            File.WriteAllLines(path, map);
+            var engine = new GameEngine(path);
+            var init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "wood"));
+            Assert.AreEqual(init + 2, engine.Economy.Balance);
+
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "ores"));
+            Assert.AreEqual(init + 3, engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "people"));
+            Assert.AreEqual(init + 8, engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "iron"));
+            Assert.AreEqual(init + 5, engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "steel"));
+            Assert.AreEqual(init + 80, engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "paper"));
+            Assert.AreEqual(init + 30, engine.Economy.Balance);
+            init = engine.Economy.Balance;
+            engine.Vehicle_CargoUnload(null, new CargoUnloadEventArgs(1, "a"));
+            Assert.AreEqual(init, engine.Economy.Balance);
+        }
     }
 }
