@@ -53,6 +53,9 @@
             <Setter Property="BorderBrush" Value="Red"/>
         </Style>
     </UserControl.Styles>
+	<UserControl.KeyBindings>
+		<KeyBinding Gesture="Escape" Command="{Binding EscapeCommand}"/>
+	</UserControl.KeyBindings>
 
   <Grid>
     <Grid.RowDefinitions>
@@ -64,26 +67,31 @@
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
         <Grid>
           <ItemsControl ItemsSource="{Binding MapFields}">
+            <ItemsControl.Styles>
+                <Style Selector="ItemsControl > ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding XPos}"/>
+                    <Setter Property="Canvas.Top" Value="{Binding YPos}"/>
+                </Style>
+            </ItemsControl.Styles>
+
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" Background="DarkGreen"/>
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.Styles>
-              <Style Selector="ContentPresenter" x:DataType="vm:FieldViewModel">
-                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
-                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
-              </Style>
-            </ItemsControl.Styles>
+
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Button Command="{Binding $parent[UserControl].DataContext.HandleFieldClickCommand}"
                         CommandParameter="{Binding}"
                         Padding="0" Margin="0" BorderThickness="0" Background="Transparent"
                         Width="40" Height="40">
-					<Grid Width="40" Height="40">
+					<Grid Width="40" Height="40" RenderOptions.BitmapInterpolationMode="None">
 						<Image Source="{Binding BaseImage}"/>
 						<Image Source="{Binding OverlayImage}"/>
+                        <Image Source="{Binding TrafficLightImage}"/>
+						<Image Source="{Binding VehicleImage}"/>
+                        <Image Source="{Binding VehicleImage2}"/>
 					</Grid>
                   
                 </Button>
@@ -97,12 +105,6 @@
                 <Canvas Width="{Binding MapWidth}" Height="{Binding MapHeight}" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-            <ItemsControl.Styles>
-              <Style Selector="ContentPresenter" x:DataType="vm:VehicleViewModel">
-                <Setter Property="Canvas.Left" Value="{Binding PixelX}"/>
-                <Setter Property="Canvas.Top" Value="{Binding PixelY}"/>
-              </Style>
-            </ItemsControl.Styles>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Rectangle Width="40" Height="40" Fill="Blue" RadiusX="3" RadiusY="3" />
@@ -113,7 +115,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <StackPanel Grid.Row="1" Background="#F2F2F2">
+    <StackPanel Grid.Row="1" Background="#F2F2F2" IsVisible="{Binding IsButtonPanelVisible}">
       
       <Border Background="Black" BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,5,0,5">
@@ -126,10 +128,16 @@
 			  <Button Classes="toolbtn" Classes.active="{Binding IsStopToolActive}"
 					  Content="Megálló lehelyezése" Command="{Binding SelectToolCommand}" CommandParameter="Stop"
 					  BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Útvonal tervezés" BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="toolbtn" Content="Garázs" Command="{Binding ToggleGarageCommand}" BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Közlekedési lámpák" BorderThickness="1" Padding="15,5" FontSize="14"/>
-            <Button Classes="toolbtn" Content="Terraformálás" BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Classes.active ="{Binding IsTrafficLightToolActive}"
+					Content="Közlekedési lámpák" Command="{Binding SelectToolCommand}" CommandParameter="TrafficLight"
+					BorderThickness="1" Padding="15,5" FontSize="14"/>
+            <Button Classes="toolbtn" Classes.active ="{Binding IsTerraformerUpToolActive}"
+					Content="Terraformálás Fel" Command="{Binding SelectToolCommand}" CommandParameter="TerraformerUp"
+					BorderThickness="1" Padding="15,5" FontSize="14"/>
+			  <Button Classes="toolbtn" Classes.active ="{Binding IsTerraformerDownToolActive}"
+					Content="Terraformálás Le" Command="{Binding SelectToolCommand}" CommandParameter="TerraformerDown"
+					BorderThickness="1" Padding="15,5" FontSize="14"/>
             <Button Classes="bulldozerbtn" Classes.active="{Binding IsBulldozerToolActive}" 
                     Command="{Binding SelectToolCommand}" CommandParameter="Bulldozer" 
                     BorderThickness="1" Padding="15,5" Margin="15,0,0,0" FontSize="14">
@@ -193,6 +201,18 @@
       </Border>
       
     </StackPanel>
+	  <StackPanel Grid.Row="1" Background="#F2F2F2" IsVisible="{Binding IsRouteSelectionPanelVisible}">
+
+		  <Border Background="Black" BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
+			  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,5,0,5">
+				  <TextBlock Foreground="White">
+					  Kattints megállókra, hogy megtervezd az autó útvonalát.
+					  Kattints a kiinduló megállóra, hogy befejezd az útvonalat.
+			      </TextBlock>
+		      </StackPanel>
+		  </Border>
+
+	  </StackPanel>
 
       <Grid Background="#CC000000" IsVisible="{Binding IsGarageOpen}" Grid.RowSpan="2">
         <Border Background="#2A2A2A" CornerRadius="10" Width="600" Height="450" 
@@ -205,24 +225,85 @@
                 <Grid Grid.Row="1" ColumnDefinitions="*, *">
                     <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,10,0">
                         <TextBlock Text="Új jármű vásárlása" Foreground="#AAAAAA" FontWeight="Bold"/>
-                        <Button Content="Nyersanyag Kamion 1 ($5,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res1" HorizontalAlignment="Stretch"/>
-                        <Button Content="Nyersanyag Kamion 2 ($6,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res2" HorizontalAlignment="Stretch"/>
-                        <Button Content="Áruszállító Kamion 1 ($4,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod1" HorizontalAlignment="Stretch"/>
-                        <Button Content="Áruszállító Kamion 2 ($5,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod2" HorizontalAlignment="Stretch"/>
-                        <Button Content="KisBusz ($2,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus1" HorizontalAlignment="Stretch"/>
-                        <Button Content="NagyBusz ($10,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus2" HorizontalAlignment="Stretch"/>
+                        <Button Content="Nyersanyag Kamion 1 ($5,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Nyersanyag Kamion 2 ($6,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Res2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Áruszállító Kamion 1 ($4,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="Áruszállító Kamion 2 ($5,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Truck_Prod2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="KisBusz ($2,500)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus1" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
+                        <Button Content="NagyBusz ($10,000)" Command="{Binding BuyVehicleCommand}" CommandParameter="Bus2" HorizontalAlignment="Stretch" Background="#1A1A1A" Foreground="White"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Spacing="10" Margin="10,0,0,0">
                         <TextBlock Text="Saját járművek" Foreground="#AAAAAA" FontWeight="Bold"/>
-                        <ListBox ItemsSource="{Binding FleetDisplay}" Background="#1A1A1A" Foreground="White" Height="250" CornerRadius="5"/>
+                        <ListBox ItemsSource="{Binding FleetDisplay}"  DisplayMemberBinding="{Binding Item2}" Background="#1A1A1A" Foreground="White" Height="250" CornerRadius="5"
+								 SelectionMode="Single" SelectedItem="{Binding SelectedVehicle}"
+								 />
                     </StackPanel>
                 </Grid>
-
-                <Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
-                        HorizontalAlignment="Center" Background="#D32F2F" Foreground="White" 
+				<Button Grid.Row="2" Content="Eladás" Command="{Binding SellVehicleCommand}"
+                        HorizontalAlignment="Left" Background="#FFA500" Foreground="Black"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsSellVehicleAvailable}"/>
+                <Button Grid.Row="2" Content="Garázsba mozgat" Command="{Binding MoveToGarageCommand}"
+                        HorizontalAlignment="Left" Background="#FFA500" Foreground="Black"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsMoveToGarageAvailable}"/>
+				<Button Grid.Row="2" Content="Bezárás" Command="{Binding ToggleGarageCommand}" 
+                        HorizontalAlignment="Right" Background="#D32F2F" Foreground="White" 
                         Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0"/>
-            </Grid>
+				<Button Grid.Row="2" Content="Útvonal Tervezés" Command="{Binding RouteSelectionCommand}"
+                        HorizontalAlignment="Center" Background="White" Foreground="Black"
+                        Width="150" HorizontalContentAlignment="Center" Margin="0,20,0,0" IsVisible="{Binding IsRouteSelectionAvailable}"/>
+			</Grid>
+        </Border>
+    </Grid>
+	  
+	  <Grid Background="#CC000000"
+					IsVisible="{Binding IsTrafficLightEditorOpen}"
+					Grid.RowSpan="2">
+
+		  <Border Background="#2A2A2A"
+				  CornerRadius="10"
+				  Width="400"
+				  Height="350"
+				  HorizontalAlignment="Center"
+				  VerticalAlignment="Center"
+				  Padding="20">
+
+			  <StackPanel Spacing="10">
+
+				  <TextBlock Text="Traffic Light Settings"
+							 FontSize="20"
+							 FontWeight="Bold"
+							 Foreground="White"
+							 HorizontalAlignment="Center"/>
+
+				  <!-- DYNAMIC CONTENT HERE -->
+
+				  <ItemsControl ItemsSource="{Binding SelectedTrafficLightDirections}">
+					  <ItemsControl.ItemTemplate>
+						  <DataTemplate>
+							  <StackPanel Orientation="Horizontal" Spacing="10">
+
+								  <TextBlock Text="{Binding Direction}"
+											 Width="80"
+											 Foreground="White"/>
+
+								  <TextBox Text="{Binding Interval, Mode=TwoWay}"
+										   Width="100"/>
+
+							  </StackPanel>
+						  </DataTemplate>
+					  </ItemsControl.ItemTemplate>
+				  </ItemsControl>
+
+				  <Button Content="Save"
+						  Command="{Binding SaveTrafficLightCommand}"
+						  HorizontalAlignment="Center"/>
+
+				  <Button Content="Cancel"
+						  Command="{Binding CloseTrafficLightEditorCommand}"
+						  HorizontalAlignment="Center"/>
+
+			  </StackPanel>
         </Border>
     </Grid>
   </Grid>

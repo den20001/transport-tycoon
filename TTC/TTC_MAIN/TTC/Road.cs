@@ -9,7 +9,7 @@ namespace TTC
     public class Road : MapObject
     {
         public DirectionMask Connections { get; private set; }
-        private TrafficLight? TrafficLight { get; set; }
+        public TrafficLight? TrafficLight { get; private set; }
         public bool HasTrafficLight { get; set; }
         public bool IsCityRoad { get; set; }
 
@@ -75,11 +75,6 @@ namespace TTC
                 }
             }
         }
-        public bool HasConnection(DirectionMask dir)
-        {
-            return (Connections & dir) != 0;
-        }
-
         public List<Directions> GetAvailableDirections()
         {
             var list = new List<Directions>();
@@ -112,6 +107,11 @@ namespace TTC
         public void ResetConnections()
         {
             Connections = DirectionMask.NONE;
+        }
+
+        public void SetTrafficLight(TrafficLight? light)
+        {
+            TrafficLight = light;
         }
     }
 }

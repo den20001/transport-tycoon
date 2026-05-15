@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TTC_MAIN.Desktop", "TTC_MAI
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TTC", "TTC\TTC.csproj", "{FB4E5AE9-EF60-4B1B-8904-FA009C7FB7A1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TTC_Test", "TTC_Test\TTC_Test.csproj", "{2EA9E120-E0D7-4E2B-9319-EC7831F97F64}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{FB4E5AE9-EF60-4B1B-8904-FA009C7FB7A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FB4E5AE9-EF60-4B1B-8904-FA009C7FB7A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FB4E5AE9-EF60-4B1B-8904-FA009C7FB7A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2EA9E120-E0D7-4E2B-9319-EC7831F97F64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2EA9E120-E0D7-4E2B-9319-EC7831F97F64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2EA9E120-E0D7-4E2B-9319-EC7831F97F64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2EA9E120-E0D7-4E2B-9319-EC7831F97F64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

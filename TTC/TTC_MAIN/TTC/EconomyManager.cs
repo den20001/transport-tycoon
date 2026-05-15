@@ -54,5 +54,12 @@ namespace TTC
         {
             // TODO: rendszeres (pl. havi) fenntartási költségek levonása
         }
+
+        public void LoadState(double balance, double costs)
+        {
+            Balance = balance;
+            Costs = costs;
+            BalanceChanged?.Invoke(Balance);
+        }
     }
 }
